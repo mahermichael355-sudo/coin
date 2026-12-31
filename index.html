@@ -8,6 +8,7 @@
     :root {
       --bg: #090b16;
       --panel: #121629;
+      --panel-2: #0d1222;
       --border: #273055;
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -15,6 +16,7 @@
       --acc-hover: #2563eb;
       --ok: #16a34a;
       --bad: #dc2626;
+      --gold: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,7 +27,7 @@
       padding: 16px;
     }
     .wrap {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
       gap: 14px;
@@ -36,18 +38,39 @@
       border-radius: 14px;
       padding: 16px;
     }
+    .sub-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
     .row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
     }
-    .col {
-      display: grid;
-      gap: 10px;
-    }
+    .col { display: grid; gap: 10px; }
     h1, h2, h3, p { margin: 0; }
     .muted { color: var(--muted); font-size: 14px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+    .badge.ok { background: rgba(22, 163, 74, 0.2); color: #86efac; }
+    .badge.gold { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
     input, select, button {
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -58,7 +81,7 @@
     input, select {
       background: #0b0f1d;
       color: var(--text);
-      flex: 1 1 200px;
+      flex: 1 1 180px;
     }
     button {
       background: var(--acc);
@@ -68,10 +91,11 @@
       cursor: pointer;
     }
     button:hover:not(:disabled) { background: var(--acc-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.sec { background: #1e293b; }
     button.ok { background: var(--ok); }
     button.bad { background: var(--bad); }
+    button.gold { background: var(--gold); color: #090b16; }
     .deposit-box {
       border: 1px dashed #3b82f6;
       background: #0b132b;
@@ -80,13 +104,31 @@
       display: grid;
       gap: 8px;
     }
-    .tx-card {
+    .tx-card, .quest-row {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      background: #0d1222;
+      background: var(--panel-2);
       display: grid;
-      gap: 6px;
+      gap: 8px;
+    }
+    .wheel-wrap {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+    }
+    canvas#wheelCanvas {
+      max-width: 100%;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      background: #0b0f1d;
+    }
+    .pointer {
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--gold);
+      margin-bottom: -6px;
     }
   </style>
 </head>
@@ -94,7 +136,10 @@
   <div class="wrap">
     <!-- تسجيل الدخول -->
     <section class="card col" id="authBox">
-      <h1>Coin World</h1>
+      <div class="row" style="justify-content: space-between;">
+        <h1>Coin World</h1>
+        <span class="badge gold">مكافآت يومية</span>
+      </div>
       <div class="row">
         <input id="emailInput" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
         <input id="passwordInput" type="password" placeholder="كلمة المرور" autocomplete="current-password">
@@ -111,7 +156,10 @@
     <section class="card row" style="justify-content: space-between;">
       <div class="row">
         <button id="gamesBtn" type="button">الألعاب</button>
-        <button id="walletBtn" type="button" class="sec">المحفظة (إيداع/سحب)</button>
+        <button id="questsBtn" type="button" class="sec">المهمات</button>
+        <button id="wheelBtn" type="button" class="sec">عجلة الحظ</button>
+        <button id="giftsBtn" type="button" class="sec">الهدايا</button>
+        <button id="walletBtn" type="button" class="sec">المحفظة</button>
         <button id="adminNavBtn" type="button" class="sec" style="display:none;">لوحة الإدارة</button>
       </div>
       <div>الرصيد: <strong id="balanceText">0</strong> عملة</div>
@@ -119,12 +167,67 @@
 
     <!-- قسم الألعاب -->
     <section class="card col" id="gamesSection">
-      <h2>العب واجمع العملات</h2>
-      <div class="card col" style="background:#0d1222;">
-        <h3>نقرة سريعة</h3>
-        <p class="muted">اكسب +5 عملات في حسابك مباشرة.</p>
-        <div class="row">
-          <button id="quickTapBtn" type="button">العب الآن</button>
+      <h2>الألعاب</h2>
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3>نقرة سريعة</h3>
+          <p class="muted">اكسب +5 عملات في حسابك مباشرة (تُحسب ضمن المهمات).</p>
+          <div class="row">
+            <button id="quickTapBtn" type="button">العب الآن (+5)</button>
+          </div>
+        </div>
+        <div class="sub-card">
+          <h3>تخمين الرقم السري (1 - 5)</h3>
+          <p class="muted">اختر رقمًا؛ لو طابق الرقم السري تكسب +15 عملة.</p>
+          <div class="row">
+            <select id="guessSelect">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+            <button id="guessBtn" type="button" class="gold">تخمين</button>
+          </div>
+          <p id="guessResult" class="muted">جرّب حظك الآن.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم المهمات -->
+    <section class="card col" id="questsSection" style="display:none;">
+      <h2>المهمات اليومية</h2>
+      <div id="questsList" class="col"></div>
+    </section>
+
+    <!-- قسم عجلة الحظ -->
+    <section class="card col" id="wheelSection" style="display:none;">
+      <h2>عجلة الحظ اليومية</h2>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="280" height="280"></canvas>
+        <button id="spinWheelBtn" type="button" class="gold">لف العجلة (مرة كل 24 ساعة)</button>
+        <p id="wheelStatus" class="muted">الجوائز: 5، 10، 20، 35، 50، 100 عملة.</p>
+      </div>
+    </section>
+
+    <!-- قسم الهدايا -->
+    <section class="card col" id="giftsSection" style="display:none;">
+      <h2>الهدايا والأكواد</h2>
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3>صندوق الهدية اليومي</h3>
+          <p class="muted">استلم هدية مجانية مرة واحدة كل 24 ساعة.</p>
+          <button id="dailyGiftBtn" type="button" class="ok">استلام الهدية اليومية</button>
+          <p id="dailyGiftStatus" class="muted">متاح للتحقق بعد الدخول.</p>
+        </div>
+        <div class="sub-card">
+          <h3>كود هدية</h3>
+          <p class="muted">جرّب الكود الترويجي: <strong>COIN100</strong> أو <strong>VIP50</strong></p>
+          <div class="row">
+            <input id="promoCodeInput" type="text" placeholder="أدخل كود الهدية">
+            <button id="redeemCodeBtn" type="button">تفعيل</button>
+          </div>
         </div>
       </div>
     </section>
@@ -179,6 +282,16 @@
       measurementId: "G-0KTS5ZG3W1"
     };
 
+    const QUESTS = [
+      { id: "tap_3", title: "العب نقرة سريعة 3 مرات", target: 3, reward: 20, field: "taps" },
+      { id: "guess_1", title: "العب تخمين الرقم مرة واحدة", target: 1, reward: 25, field: "guesses" },
+      { id: "wallet_1", title: "أرسل طلب إيداع أو سحب", target: 1, reward: 30, field: "txCount" }
+    ];
+
+    const WHEEL_PRIZES = [5, 10, 20, 35, 50, 100];
+    const PROMO_CODES = { COIN100: 100, VIP50: 50 };
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
     const el = {
       email: document.getElementById("emailInput"),
       password: document.getElementById("passwordInput"),
@@ -186,12 +299,29 @@
       signupBtn: document.getElementById("signupBtn"),
       logoutBtn: document.getElementById("logoutBtn"),
       gamesBtn: document.getElementById("gamesBtn"),
+      questsBtn: document.getElementById("questsBtn"),
+      wheelBtn: document.getElementById("wheelBtn"),
+      giftsBtn: document.getElementById("giftsBtn"),
       walletBtn: document.getElementById("walletBtn"),
       adminNavBtn: document.getElementById("adminNavBtn"),
       quickTapBtn: document.getElementById("quickTapBtn"),
+      guessSelect: document.getElementById("guessSelect"),
+      guessBtn: document.getElementById("guessBtn"),
+      guessResult: document.getElementById("guessResult"),
+      questsList: document.getElementById("questsList"),
+      wheelCanvas: document.getElementById("wheelCanvas"),
+      spinWheelBtn: document.getElementById("spinWheelBtn"),
+      wheelStatus: document.getElementById("wheelStatus"),
+      dailyGiftBtn: document.getElementById("dailyGiftBtn"),
+      dailyGiftStatus: document.getElementById("dailyGiftStatus"),
+      promoCodeInput: document.getElementById("promoCodeInput"),
+      redeemCodeBtn: document.getElementById("redeemCodeBtn"),
       balanceText: document.getElementById("balanceText"),
       statusText: document.getElementById("statusText"),
       gamesSection: document.getElementById("gamesSection"),
+      questsSection: document.getElementById("questsSection"),
+      wheelSection: document.getElementById("wheelSection"),
+      giftsSection: document.getElementById("giftsSection"),
       walletSection: document.getElementById("walletSection"),
       adminSection: document.getElementById("adminSection"),
       depositInfoBox: document.getElementById("depositInfoBox"),
@@ -210,22 +340,49 @@
     let isAdmin = false;
     let unsubscribeTx = null;
     let unsubscribeBalance = null;
+    let unsubscribeUserMeta = null;
     let firebaseReady = false;
     let fb = null;
+    let userMeta = { stats: {}, claimedQuests: {}, claimedCodes: {}, lastSpinAt: 0, lastGiftAt: 0 };
+    let wheelAngle = 0;
+    let spinning = false;
+
+    const SECTIONS = [
+      el.gamesSection,
+      el.questsSection,
+      el.wheelSection,
+      el.giftsSection,
+      el.walletSection,
+      el.adminSection
+    ];
+
+    const NAV_BTNS = [
+      el.gamesBtn,
+      el.questsBtn,
+      el.wheelBtn,
+      el.giftsBtn,
+      el.walletBtn,
+      el.adminNavBtn
+    ];
 
     function setStatus(msg) {
       if (el.statusText) el.statusText.textContent = msg;
     }
 
-    function showSection(target) {
-      [el.gamesSection, el.walletSection, el.adminSection].forEach((sec) => {
+    function showSection(target, activeBtn = null) {
+      SECTIONS.forEach((sec) => {
         if (!sec) return;
         const active = sec === target;
         sec.style.setProperty("display", active ? "grid" : "none", "important");
       });
+      NAV_BTNS.forEach((btn) => {
+        if (!btn) return;
+        btn.classList.toggle("sec", btn !== activeBtn);
+      });
       if (target === el.adminSection) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+      syncDepositBox();
     }
 
     function syncDepositBox() {
@@ -239,16 +396,188 @@
     function cleanupListeners() {
       if (unsubscribeTx) { unsubscribeTx(); unsubscribeTx = null; }
       if (unsubscribeBalance) { unsubscribeBalance(); unsubscribeBalance = null; }
+      if (unsubscribeUserMeta) { unsubscribeUserMeta(); unsubscribeUserMeta = null; }
+    }
+
+    function drawWheel(angle = 0) {
+      const ctx = el.wheelCanvas?.getContext("2d");
+      if (!ctx) return;
+      const size = el.wheelCanvas.width;
+      const r = size / 2;
+      const colors = ["#1d4ed8", "#15803d", "#b45309", "#6d28d9", "#0f766e", "#be123c"];
+      const step = (Math.PI * 2) / WHEEL_PRIZES.length;
+
+      ctx.clearRect(0, 0, size, size);
+      WHEEL_PRIZES.forEach((prize, i) => {
+        const start = angle + i * step;
+        const end = start + step;
+        ctx.beginPath();
+        ctx.moveTo(r, r);
+        ctx.arc(r, r, r - 4, start, end);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(r, r);
+        ctx.rotate(start + step / 2);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 18px system-ui";
+        ctx.textAlign = "right";
+        ctx.fillText(`${prize}`, r - 18, 6);
+        ctx.restore();
+      });
+    }
+
+    function formatRemaining(ms) {
+      const totalMin = Math.max(1, Math.ceil(ms / 60000));
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${h}س ${m}د`;
+    }
+
+    function renderQuests() {
+      if (!el.questsList) return;
+      el.questsList.innerHTML = "";
+      const stats = userMeta.stats || {};
+      const claimed = userMeta.claimedQuests || {};
+
+      QUESTS.forEach((q) => {
+        const current = Number(stats[q.field] || 0);
+        const done = Boolean(claimed[q.id]);
+        const canClaim = !done && current >= q.target;
+
+        const row = document.createElement("div");
+        row.className = "quest-row";
+        row.innerHTML = `
+          <div class="row" style="justify-content: space-between;">
+            <strong>${q.title}</strong>
+            <span class="badge ${done ? "ok" : "gold"}">+${q.reward} عملة</span>
+          </div>
+          <div class="muted">التقدم: ${Math.min(current, q.target)} / ${q.target}</div>
+        `;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = done ? "sec" : "ok";
+        btn.disabled = !currentUser || !canClaim;
+        btn.textContent = done ? "تم الاستلام" : canClaim ? "استلام المكافأة" : "لم تكتمل بعد";
+        btn.addEventListener("click", () => claimQuest(q, btn));
+        row.appendChild(btn);
+        el.questsList.appendChild(row);
+      });
+    }
+
+    function renderRewardsUI() {
+      renderQuests();
+      const now = Date.now();
+      const spinDiff = now - Number(userMeta.lastSpinAt || 0);
+      const giftDiff = now - Number(userMeta.lastGiftAt || 0);
+
+      if (el.spinWheelBtn) {
+        const ready = Boolean(currentUser) && !spinning && spinDiff >= DAY_MS;
+        el.spinWheelBtn.disabled = !ready;
+        el.wheelStatus.textContent = !currentUser
+          ? "سجّل دخولك للف العجلة."
+          : spinDiff >= DAY_MS
+            ? "العجلة جاهزة للدوران الآن!"
+            : `اللفة القادمة بعد: ${formatRemaining(DAY_MS - spinDiff)}`;
+      }
+
+      if (el.dailyGiftBtn) {
+        const ready = Boolean(currentUser) && giftDiff >= DAY_MS;
+        el.dailyGiftBtn.disabled = !ready;
+        el.dailyGiftStatus.textContent = !currentUser
+          ? "سجّل دخولك لاستلام الهدية."
+          : ready
+            ? "هدية اليوم (+30 عملة) جاهزة للاستلام!"
+            : `الهدية القادمة بعد: ${formatRemaining(DAY_MS - giftDiff)}`;
+      }
+    }
+
+    async function addBalance(amount) {
+      const balRef = fb.dbMod.ref(fb.db, `users/${currentUser.uid}/balance`);
+      await fb.dbMod.runTransaction(balRef, (current) => Number(current || 0) + Number(amount));
+    }
+
+    async function incrementStat(field) {
+      if (!firebaseReady || !currentUser) return;
+      const statRef = fb.dbMod.ref(fb.db, `users/${currentUser.uid}/stats/${field}`);
+      await fb.dbMod.runTransaction(statRef, (current) => Number(current || 0) + 1);
+    }
+
+    async function claimQuest(q, btn) {
+      if (!firebaseReady || !currentUser) return;
+      btn.disabled = true;
+      try {
+        const claimRef = fb.dbMod.ref(fb.db, `users/${currentUser.uid}/claimedQuests/${q.id}`);
+        const res = await fb.dbMod.runTransaction(claimRef, (val) => (val ? val : true));
+        if (!res.committed) return;
+        await addBalance(q.reward);
+        setStatus(`تم استلام مكافأة المهمة: +${q.reward} عملة.`);
+      } catch (err) {
+        setStatus(`تعذر استلام المكافأة: ${err.message}`);
+        btn.disabled = false;
+      }
     }
 
     el.txType?.addEventListener("change", syncDepositBox);
-
     el.copyVodafoneBtn?.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(PAYMENT_CONFIG.vodafoneCash);
         setStatus(`تم نسخ رقم فودافون كاش: ${PAYMENT_CONFIG.vodafoneCash}`);
       } catch {
-        setStatus(`رقم فودافون كاش: ${PAYMENT_CONFIG.vodafoneCash}`); } });  el.gamesBtn?.addEventListener("click", () => { showSection(el.gamesSection); syncDepositBox(); });  el.walletBtn?.addEventListener("click", () => { showSection(el.walletSection); syncDepositBox(); });  el.adminNavBtn?.addEventListener("click", () => { if (!currentUser) { setStatus("سجّل دخولك أولاً."); return; } isAdmin = true; showSection(el.adminSection); syncDepositBox(); startAdminListener(); });  async function initFirebase() { try { const [appMod, authMod, dbMod] = await Promise.all([ import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"), import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"), import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js") ]);  const app = appMod.initializeApp(firebaseConfig); const auth = authMod.getAuth(app); const db = dbMod.getDatabase(app);  fb = { appMod, authMod, dbMod, auth, db }; firebaseReady = true;  authMod.onAuthStateChanged(auth, async (user) => { currentUser = user; cleanupListeners();  if (!user) { isAdmin = false; if (el.logoutBtn) el.logoutBtn.style.display = "none"; if (el.adminNavBtn) el.adminNavBtn.style.display = "none"; if (el.adminSection) el.adminSection.style.setProperty("display", "none", "important"); if (el.balanceText) el.balanceText.textContent = "0"; showSection(el.gamesSection); syncDepositBox(); setStatus("غير مسجل دخول."); return; }  if (el.logoutBtn) el.logoutBtn.style.display = "inline-block";  try { const userRef = dbMod.ref(db, `users/${user.uid}`);
+        setStatus(`رقم فودافون كاش: ${PAYMENT_CONFIG.vodafoneCash}`);
+      }
+    });
+
+    el.gamesBtn?.addEventListener("click", () => showSection(el.gamesSection, el.gamesBtn));
+    el.questsBtn?.addEventListener("click", () => showSection(el.questsSection, el.questsBtn));
+    el.wheelBtn?.addEventListener("click", () => { showSection(el.wheelSection, el.wheelBtn); drawWheel(wheelAngle); });
+    el.giftsBtn?.addEventListener("click", () => showSection(el.giftsSection, el.giftsBtn));
+    el.walletBtn?.addEventListener("click", () => showSection(el.walletSection, el.walletBtn));
+    el.adminNavBtn?.addEventListener("click", () => {
+      if (!currentUser) return setStatus("سجّل دخولك أولاً.");
+      isAdmin = true;
+      showSection(el.adminSection, el.adminNavBtn);
+      startAdminListener();
+    });
+
+    async function initFirebase() {
+      try {
+        const [appMod, authMod, dbMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js")
+        ]);
+
+        const app = appMod.initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        const db = dbMod.getDatabase(app);
+
+        fb = { appMod, authMod, dbMod, auth, db };
+        firebaseReady = true;
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          currentUser = user;
+          cleanupListeners();
+
+          if (!user) {
+            isAdmin = false;
+            userMeta = { stats: {}, claimedQuests: {}, claimedCodes: {}, lastSpinAt: 0, lastGiftAt: 0 };
+            if (el.logoutBtn) el.logoutBtn.style.display = "none";
+            if (el.adminNavBtn) el.adminNavBtn.style.display = "none";
+            if (el.balanceText) el.balanceText.textContent = "0";
+            renderRewardsUI();
+            showSection(el.gamesSection, el.gamesBtn);
+            setStatus("غير مسجل دخول.");
+            return;
+          }
+
+          if (el.logoutBtn) el.logoutBtn.style.display = "inline-block";
+
+          try {
+            const userRef = dbMod.ref(db, `users/${user.uid}`);
             const snap = await dbMod.get(userRef);
             let profile = { role: "user", balance: 0 };
 
@@ -261,26 +590,49 @@
               });
             } else {
               const data = snap.val() || {};
-              if (!data.email && user.email) {
-                await dbMod.update(userRef, { email: user.email });
-              }
+              if (!data.email && user.email) await dbMod.update(userRef, { email: user.email });
               profile = { role: data.role || "user", balance: Number(data.balance || 0) };
             }
 
             isAdmin = profile.role === "admin";
 
             unsubscribeBalance = dbMod.onValue(
-              dbMod.ref(db, `users/${user.uid}/balance`), (s) => { if (el.balanceText) el.balanceText.textContent = String(Number(s.val() \vert{}\vert{} 0)); }, (err) => setStatus(`خطأ قراءة الرصيد: ${err.message}`)
+              dbMod.ref(db, `users/${user.uid}/balance`),
+              (s) => { if (el.balanceText) el.balanceText.textContent = String(Number(s.val() || 0)); },
+              (err) => setStatus(`خطأ قراءة الرصيد: ${err.message}`)
+            );
+
+            unsubscribeUserMeta = dbMod.onValue(
+              dbMod.ref(db, `users/${user.uid}`),
+              (s) => {
+                const d = s.val() || {};
+                userMeta = {
+                  stats: d.stats || {},
+                  claimedQuests: d.claimedQuests || {},
+                  claimedCodes: d.claimedCodes || {},
+                  lastSpinAt: Number(d.lastSpinAt || 0),
+                  lastGiftAt: Number(d.lastGiftAt || 0)
+                };
+                renderRewardsUI();
+              }
             );
 
             if (isAdmin) {
               if (el.adminNavBtn) el.adminNavBtn.style.display = "inline-block";
-              setStatus(`مرحبًا بالأدمن: ${user.email}`); showSection(el.adminSection); syncDepositBox(); startAdminListener(); } else { if (el.adminNavBtn) el.adminNavBtn.style.display = "none"; if (el.adminSection) el.adminSection.style.setProperty("display", "none", "important"); setStatus(`تم الدخول: ${user.email}`);
-              showSection(el.gamesSection);
-              syncDepositBox();
+              setStatus(`مرحبًا بالأدمن: ${user.email}`);
+              showSection(el.adminSection, el.adminNavBtn);
+              startAdminListener();
+            } else {
+              if (el.adminNavBtn) el.adminNavBtn.style.display = "none";
+              setStatus(`تم الدخول: ${user.email}`);
+              showSection(el.gamesSection, el.gamesBtn);
             }
           } catch (err) {
-            setStatus(`خطأ أثناء قراءة الملف الشخصي: ${err.message}`); } }); } catch (err) { setStatus(`تعذر تهيئة Firebase: ${err.message}`);
+            setStatus(`خطأ أثناء قراءة الملف الشخصي: ${err.message}`);
+          }
+        });
+      } catch (err) {
+        setStatus(`تعذر تهيئة Firebase: ${err.message}`);
       }
     }
 
@@ -302,7 +654,7 @@
         const status = tx.status || "pending";
 
         card.innerHTML = `
-          <div><strong>النوع:</strong> ${tx.type === "withdraw" ? "سحب" : "إيداع"} \vert{} <strong>الحالة:</strong> ${status}</div>
+          <div><strong>النوع:</strong> ${tx.type === "withdraw" ? "سحب" : "إيداع"} | <strong>الحالة:</strong> ${status}</div>
           <div><strong>المبلغ:</strong> ${Number(tx.amount || 0)}</div>
           <div><strong>رقم التحويل:</strong> ${tx.phone || PAYMENT_CONFIG.vodafoneCash}</div>
           <div><strong>المستخدم:</strong> ${tx.email || tx.uid || "-"}</div>
@@ -338,7 +690,16 @@
       rejectBtn.disabled = true;
       try {
         const { dbMod, db } = fb;
-        const txSnap = await dbMod.get(dbMod.ref(db, `transactions/${txId}`)); const latestTx = txSnap.val() \vert{}\vert{} tx; if (latestTx.status && latestTx.status !== "pending") { setStatus("تمت معالجة هذا الطلب مسبقاً."); return; }  if (decision === "approved" && latestTx.uid) { const amount = Number(latestTx.amount \vert{}\vert{} 0); const balRef = dbMod.ref(db, `users/${latestTx.uid}/balance`);
+        const txSnap = await dbMod.get(dbMod.ref(db, `transactions/${txId}`));
+        const latestTx = txSnap.val() || tx;
+        if (latestTx.status && latestTx.status !== "pending") {
+          setStatus("تمت معالجة هذا الطلب مسبقاً.");
+          return;
+        }
+
+        if (decision === "approved" && latestTx.uid) {
+          const amount = Number(latestTx.amount || 0);
+          const balRef = dbMod.ref(db, `users/${latestTx.uid}/balance`);
           const txResult = await dbMod.runTransaction(balRef, (current) => {
             const currentBal = Number(current || 0);
             if (latestTx.type === "withdraw") {
@@ -356,6 +717,222 @@
           }
         }
 
-        await dbMod.update(dbMod.ref(db, `transactions/${txId}`), { status: decision, reviewedBy: currentUser?.uid \vert{}\vert{} "", reviewedAt: Date.now() });  setStatus(`تم ${decision === "approved" ? "قبول" : "رفض"} الطلب.`);
+        await dbMod.update(dbMod.ref(db, `transactions/${txId}`), {
+          status: decision,
+          reviewedBy: currentUser?.uid || "",
+          reviewedAt: Date.now()
+        });
+
+        setStatus(`تم ${decision === "approved" ? "قبول" : "رفض"} الطلب.`);
       } catch (err) {
-        setStatus(`خطأ أثناء تحديث
+        setStatus(`خطأ أثناء تحديث الطلب: ${err.message}`);
+        approveBtn.disabled = false;
+        rejectBtn.disabled = false;
+      }
+    }
+
+    function startAdminListener() {
+      if (!firebaseReady || !fb) return;
+      if (unsubscribeTx) unsubscribeTx();
+      unsubscribeTx = fb.dbMod.onValue(
+        fb.dbMod.ref(fb.db, "transactions"),
+        (snap) => renderAdminTransactions(snap.val()),
+        (err) => setStatus(`خطأ قراءة المعاملات: ${err.message}`)
+      );
+    }
+
+    el.loginBtn?.addEventListener("click", async () => {
+      if (!firebaseReady) return setStatus("Firebase غير جاهز.");
+      const email = el.email?.value?.trim();
+      const password = el.password?.value || "";
+      if (!email || !password) return setStatus("أدخل البريد الإلكتروني وكلمة المرور.");
+      el.loginBtn.disabled = true;
+      try {
+        setStatus("جاري تسجيل الدخول...");
+        await fb.authMod.signInWithEmailAndPassword(fb.auth, email, password);
+      } catch (err) {
+        setStatus(`فشل الدخول: ${err.message}`);
+      } finally {
+        el.loginBtn.disabled = false;
+      }
+    });
+
+    el.signupBtn?.addEventListener("click", async () => {
+      if (!firebaseReady) return setStatus("Firebase غير جاهز.");
+      const email = el.email?.value?.trim();
+      const password = el.password?.value || "";
+      if (!email || password.length < 6) return setStatus("أدخل بريدًا صحيحًا وكلمة مرور لا تقل عن 6 أحرف.");
+      el.signupBtn.disabled = true;
+      try {
+        setStatus("جاري إنشاء الحساب...");
+        await fb.authMod.createUserWithEmailAndPassword(fb.auth, email, password);
+      } catch (err) {
+        setStatus(`فشل إنشاء الحساب: ${err.message}`);
+      } finally {
+        el.signupBtn.disabled = false;
+      }
+    });
+
+    el.logoutBtn?.addEventListener("click", async () => {
+      if (!firebaseReady) return;
+      el.logoutBtn.disabled = true;
+      try {
+        await fb.authMod.signOut(fb.auth);
+        setStatus("تم تسجيل الخروج.");
+      } catch (err) {
+        setStatus(`تعذر تسجيل الخروج: ${err.message}`);
+      } finally {
+        el.logoutBtn.disabled = false;
+      }
+    });
+
+    el.quickTapBtn?.addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return setStatus("سجّل دخولك أولاً لجمع العملات.");
+      el.quickTapBtn.disabled = true;
+      try {
+        await addBalance(5);
+        await incrementStat("taps");
+        setStatus("تمت إضافة 5 عملات.");
+      } catch (err) {
+        setStatus(`تعذر إضافة العملات: ${err.message}`);
+      } finally {
+        el.quickTapBtn.disabled = false;
+      }
+    });
+
+    el.guessBtn?.addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return setStatus("سجّل دخولك أولاً.");
+      el.guessBtn.disabled = true;
+      try {
+        const chosen = Number(el.guessSelect.value);
+        const secret = Math.floor(Math.random() * 5) + 1;
+        await incrementStat("guesses");
+        if (chosen === secret) {
+          await addBalance(15);
+          el.guessResult.textContent = `مبروك! الرقم السري كان ${secret} وكسبت +15 عملة.`;
+          setStatus("ربحت 15 عملة في لعبة التخمين!");
+        } else {
+          el.guessResult.textContent = `الرقم السري كان ${secret}، حاول مرة أخرى.`;
+        }
+      } catch (err) {
+        setStatus(`تعذر إتمام التخمين: ${err.message}`);
+      } finally {
+        el.guessBtn.disabled = false;
+      }
+    });
+
+    el.spinWheelBtn?.addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser || spinning) return;
+      const now = Date.now();
+      if (now - Number(userMeta.lastSpinAt || 0) < DAY_MS) return renderRewardsUI();
+
+      spinning = true;
+      el.spinWheelBtn.disabled = true;
+      const prizeIndex = Math.floor(Math.random() * WHEEL_PRIZES.length);
+      const prize = WHEEL_PRIZES[prizeIndex];
+      const targetAngle = wheelAngle + Math.PI * 8 + (prizeIndex * (Math.PI * 2)) / WHEEL_PRIZES.length;
+      const start = performance.now();
+      const duration = 2400;
+
+      function animate(t) {
+        const p = Math.min(1, (t - start) / duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        wheelAngle = wheelAngle + (targetAngle - wheelAngle) * ease;
+        drawWheel(wheelAngle);
+        if (p < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          (async () => {
+            try {
+              await fb.dbMod.update(fb.dbMod.ref(fb.db, `users/${currentUser.uid}`), { lastSpinAt: Date.now() });
+              await addBalance(prize);
+              el.wheelStatus.textContent = `مبروك! كسبت ${prize} عملة من عجلة الحظ.`;
+              setStatus(`تمت إضافة ${prize} عملة من عجلة الحظ.`);
+            } catch (err) {
+              setStatus(`تعذر حفظ جائزة العجلة: ${err.message}`);
+            } finally {
+              spinning = false;
+              renderRewardsUI();
+            }
+          })();
+        }
+      }
+      requestAnimationFrame(animate);
+    });
+
+    el.dailyGiftBtn?.addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return setStatus("سجّل دخولك أولاً.");
+      if (Date.now() - Number(userMeta.lastGiftAt || 0) < DAY_MS) return renderRewardsUI();
+      el.dailyGiftBtn.disabled = true;
+      try {
+        await fb.dbMod.update(fb.dbMod.ref(fb.db, `users/${currentUser.uid}`), { lastGiftAt: Date.now() });
+        await addBalance(30);
+        setStatus("تم استلام الهدية اليومية: +30 عملة.");
+      } catch (err) {
+        setStatus(`تعذر استلام الهدية: ${err.message}`);
+        el.dailyGiftBtn.disabled = false;
+      }
+    });
+
+    el.redeemCodeBtn?.addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return setStatus("سجّل دخولك أولاً.");
+      const code = (el.promoCodeInput?.value || "").trim().toUpperCase();
+      const reward = PROMO_CODES[code];
+      if (!reward) return setStatus("كود الهدية غير صحيح.");
+
+      el.redeemCodeBtn.disabled = true;
+      try {
+        const codeRef = fb.dbMod.ref(fb.db, `users/${currentUser.uid}/claimedCodes/${code}`);
+        const res = await fb.dbMod.runTransaction(codeRef, (v) => (v ? v : true));
+        if (!res.committed) {
+          setStatus("تم استخدام هذا الكود مسبقاً على حسابك.");
+          return;
+        }
+        await addBalance(reward);
+        if (el.promoCodeInput) el.promoCodeInput.value = "";
+        setStatus(`تم تفعيل الكود ${code} وإضافة +${reward} عملة.`);
+      } catch (err) {
+        setStatus(`تعذر تفعيل الكود: ${err.message}`);
+      } finally {
+        el.redeemCodeBtn.disabled = false;
+      }
+    });
+
+    el.submitTxBtn?.addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return setStatus("سجّل دخولك أولاً.");
+      const amount = Number(el.txAmount?.value || 0);
+      const type = el.txType?.value === "withdraw" ? "withdraw" : "deposit";
+      const phone = (el.txSenderPhone?.value || "").trim() || PAYMENT_CONFIG.vodafoneCash;
+      if (!Number.isFinite(amount) || amount <= 0) return setStatus("أدخل مبلغًا صحيحًا.");
+
+      el.submitTxBtn.disabled = true;
+      try {
+        const newTxRef = fb.dbMod.push(fb.dbMod.ref(fb.db, "transactions"));
+        await fb.dbMod.set(newTxRef, {
+          uid: currentUser.uid,
+          email: currentUser.email || "",
+          type,
+          amount,
+          phone,
+          receiverNumber: PAYMENT_CONFIG.vodafoneCash,
+          status: "pending",
+          createdAt: Date.now()
+        });
+
+        await incrementStat("txCount");
+        if (el.txAmount) el.txAmount.value = "";
+        if (el.txSenderPhone) el.txSenderPhone.value = "";
+        setStatus(`تم إرسال طلب ${type === "withdraw" ? "السحب" : "الإيداع"} إلى ${PAYMENT_CONFIG.vodafoneCash}.`);
+      } catch (err) {
+        setStatus(`تعذر إرسال الطلب: ${err.message}`);
+      } finally {
+        el.submitTxBtn.disabled = false;
+      }
+    });
+
+    drawWheel(0);
+    renderRewardsUI();
+    initFirebase();
+  </script>
+</body>
+</html>
