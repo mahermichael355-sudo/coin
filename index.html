@@ -71,6 +71,14 @@
     button.sec { background: #1e293b; }
     button.ok { background: var(--ok); }
     button.bad { background: var(--bad); }
+    .deposit-box {
+      border: 1px dashed #3b82f6;
+      background: #0b132b;
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
     .tx-card {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -79,23 +87,13 @@
       display: grid;
       gap: 6px;
     }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: #1e293b;
-    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <!-- تسجيل الدخول -->
     <section class="card col" id="authBox">
-      <div class="row" style="justify-content: space-between;">
-        <h1>Coin World</h1>
-        <span class="badge">فودافون كاش: 01062708100</span>
-      </div>
+      <h1>Coin World</h1>
       <div class="row">
         <input id="emailInput" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
         <input id="passwordInput" type="password" placeholder="كلمة المرور" autocomplete="current-password">
@@ -133,7 +131,18 @@
     <!-- قسم المحفظة -->
     <section class="card col" id="walletSection" style="display:none;">
       <h2>المحفظة (إيداع / سحب)</h2>
-      <p class="muted">التحويل يتم على رقم فودافون كاش: <strong>01062708100</strong> (InstaPay: غير مفعّل حالياً).</p>
+
+      <div id="depositInfoBox" class="deposit-box">
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <strong>تعليمات الإيداع (فودافون كاش):</strong>
+            <div class="muted">حوّل المبلغ إلى الرقم: <strong id="vodafoneNumberText">01062708100</strong></div>
+          </div>
+          <button id="copyVodafoneBtn" type="button" class="sec">نسخ الرقم</button>
+        </div>
+        <p class="muted">InstaPay: غير مفعّل حالياً.</p>
+      </div>
+
       <div class="row">
         <select id="txType">
           <option value="deposit">إيداع</option>
@@ -176,14 +185,15 @@
       instaPay: "غير مفعّل حالياً"
     };
 
+    // ضع هنا بيانات الويب الكاملة من Firebase Console -> Project settings -> Your apps
     const firebaseConfig = {
-      apiKey: "AIzaSyBwvygW1QuEz743xi1D_PBPUX1ZQVJI",
+      apiKey: "PASTE_REAL_API_KEY_HERE",
       authDomain: "coinx-app-54965.firebaseapp.com",
       databaseURL: "https://coinx-app-54965-default-rtdb.firebaseio.com",
       projectId: "coinx-app-54965",
       storageBucket: "coinx-app-54965.firebasestorage.app",
       messagingSenderId: "278250825659",
-      appId: "1:278250825659:web:98cabecf7c93e4c46",
+      appId: "PASTE_REAL_APP_ID_HERE",
       measurementId: "G-XS7P4VKZ4M"
     };
 
@@ -206,12 +216,17 @@
       gamesSection: document.getElementById("gamesSection"),
       walletSection: document.getElementById("walletSection"),
       adminSection: document.getElementById("adminSection"),
+      depositInfoBox: document.getElementById("depositInfoBox"),
+      vodafoneNumberText: document.getElementById("vodafoneNumberText"),
+      copyVodafoneBtn: document.getElementById("copyVodafoneBtn"),
       adminTxList: document.getElementById("adminTxList"),
       txType: document.getElementById("txType"),
       txAmount: document.getElementById("txAmount"),
       txSenderPhone: document.getElementById("txSenderPhone"),
       submitTxBtn: document.getElementById("submitTxBtn")
     };
+
+    el.vodafoneNumberText.textContent = PAYMENT_CONFIG.vodafoneCash;
 
     let currentUser = null;
     let isAdmin = false;
@@ -226,6 +241,12 @@
         sec.style.display = sec === target ? "grid" : "none";
       });
     }
+
+    function syncDepositBox() {
+      const isDeposit = el.txType.value === "deposit";
+      el.depositInfoBox.style.display = isDeposit ? "grid" : "none";
+    }
+    syncDepositBox();
 
     async function ensureUserProfile(user) {
       const userRef = ref(db, `users/${user.uid}`);
@@ -328,121 +349,4 @@
     function startAdminListener() {
       if (unsubscribeTx) unsubscribeTx();
       unsubscribeTx = onValue(
-        ref(db, "transactions"),
-        (snap) => renderAdminTransactions(snap.val()),
-        (err) => setStatus(`خطأ قراءة المعاملات: ${err.message}`)
-      );
-    }
-
-    el.loginBtn.addEventListener("click", async () => {
-      const email = el.email.value.trim();
-      const password = el.password.value;
-      if (!email || !password) return setStatus("أدخل البريد الإلكتروني وكلمة المرور.");
-      try {
-        setStatus("جاري تسجيل الدخول...");
-        await signInWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        setStatus(`فشل الدخول: ${err.message}`);
-      }
-    });
-
-    el.signupBtn.addEventListener("click", async () => {
-      const email = el.email.value.trim();
-      const password = el.password.value;
-      if (!email || password.length < 6) {
-        return setStatus("أدخل بريدًا صحيحًا وكلمة مرور لا تقل عن 6 أحرف.");
-      }
-      try {
-        setStatus("جاري إنشاء الحساب...");
-        await createUserWithEmailAndPassword(auth, email, password);
-      } catch (err) {
-        setStatus(`فشل إنشاء الحساب: ${err.message}`);
-      }
-    });
-
-    el.logoutBtn.addEventListener("click", async () => {
-      await signOut(auth);
-      setStatus("تم تسجيل الخروج.");
-    });
-
-    el.gamesBtn.addEventListener("click", () => showSection(el.gamesSection));
-    el.walletBtn.addEventListener("click", () => showSection(el.walletSection));
-    el.adminNavBtn.addEventListener("click", () => {
-      if (isAdmin) showSection(el.adminSection);
-    });
-
-    el.quickTapBtn.addEventListener("click", async () => {
-      if (!currentUser) return setStatus("سجّل دخولك أولاً لجمع العملات.");
-      const balRef = ref(db, `users/${currentUser.uid}/balance`);
-      const snap = await get(balRef);
-      const nextBal = Number(snap.val() || 0) + 5;
-      await set(balRef, nextBal);
-      el.balanceText.textContent = String(nextBal);
-      setStatus("تمت إضافة 5 عملات.");
-    });
-
-    el.submitTxBtn.addEventListener("click", async () => {
-      if (!currentUser) return setStatus("سجّل دخولك أولاً.");
-      const amount = Number(el.txAmount.value || 0);
-      const type = el.txType.value === "withdraw" ? "withdraw" : "deposit";
-      const phone = el.txSenderPhone.value.trim() || PAYMENT_CONFIG.vodafoneCash;
-      if (amount <= 0) return setStatus("أدخل مبلغًا صحيحًا.");
-
-      const newTxRef = push(ref(db, "transactions"));
-      await set(newTxRef, {
-        uid: currentUser.uid,
-        email: currentUser.email || "",
-        type,
-        amount,
-        phone,
-        receiverNumber: PAYMENT_CONFIG.vodafoneCash,
-        status: "pending",
-        createdAt: Date.now()
-      });
-
-      el.txAmount.value = "";
-      setStatus(`تم إرسال طلب ${type === "withdraw" ? "السحب" : "الإيداع"} إلى ${PAYMENT_CONFIG.vodafoneCash}.`);
-    });
-
-    onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      if (unsubscribeTx) {
-        unsubscribeTx();
-        unsubscribeTx = null;
-      }
-
-      if (!user) {
-        isAdmin = false;
-        el.logoutBtn.style.display = "none";
-        el.adminNavBtn.style.display = "none";
-        el.adminSection.style.display = "none";
-        el.balanceText.textContent = "0";
-        setStatus("غير مسجل دخول.");
-        return;
-      }
-
-      el.logoutBtn.style.display = "inline-block";
-
-      try {
-        const profile = await ensureUserProfile(user);
-        isAdmin = profile.role === "admin";
-        el.balanceText.textContent = String(profile.balance);
-
-        if (isAdmin) {
-          el.adminNavBtn.style.display = "inline-block";
-          setStatus(`مرحبًا بالأدمن: ${user.email}`);
-          showSection(el.adminSection);
-          startAdminListener();
-        } else {
-          el.adminNavBtn.style.display = "none";
-          el.adminSection.style.display = "none";
-          setStatus(`تم الدخول: ${user.email}`);
-          showSection(el.gamesSection);
-        }
-      } catch (err) {
-        setStatus(`خطأ أثناء قراءة الملف الشخصي: ${err.message}`);
-      }
-    });
-  </script>
-</body>
-</html>
+        ref(db,
