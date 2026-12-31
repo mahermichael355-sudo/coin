@@ -1,332 +1,691 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Coin World</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif}
-header{background:#141b30;padding:18px;text-align:center;border-bottom:1px solid #293451}
-header h1{color:#8b7cff;margin:0}
-.container{max-width:900px;margin:auto;padding:16px}
-.card{background:#151e34;border:1px solid #293451;border-radius:14px;padding:16px;margin:12px 0}
-input,button{width:100%;padding:12px;margin:6px 0;border:0;border-radius:9px;font-size:15px}
-input{background:#0c1428;color:white;border:1px solid #354263}
-button{background:#7565ed;color:white;font-weight:bold;cursor:pointer}
-button.secondary{background:#263451}
-button:disabled{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.game{background:#202b45;padding:14px;border-radius:12px;text-align:center}
-.game button{font-size:13px}
-.balance{display:flex;gap:10px}
-.balance .card{flex:1;text-align:center}
-.coin{color:#f5d66d}.cash{color:#60dfaa}
-.hidden{display:none}
-small{color:#aab5cc}
-#message{padding:10px;color:#f5d66d}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coin World Pro | 50+ ألعاب ومكافآت</title>
+  <style>
+    :root {
+      --bg: #070a14;
+      --panel: #101629;
+      --panel-2: #0b1020;
+      --border: #253057;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --acc: #3b82f6;
+      --acc-2: #2563eb;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --gold: #f59e0b;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #121c3b 0%, var(--bg) 55%);
+      color: var(--text);
+      padding: 14px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .sub-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .col { display: grid; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+    h1, h2, h3, p { margin: 0; }
+    .muted { color: var(--muted); font-size: 13.5px; }
+    .wallets { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .pill.gold { border-color: rgba(245,158,11,.45); color: #fde68a; }
+    .pill.cyan { border-color: rgba(6,182,212,.45); color: #67e8f9; }
+    input, select, button {
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      font-size: 14.5px;
+      font-family: inherit;
+    }
+    input, select { background: #080c18; color: var(--text); flex: 1 1 160px; }
+    button {
+      background: var(--acc);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--acc-2); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button.sec { background: #1e293b; }
+    button.ok { background: var(--ok); }
+    button.bad { background: var(--bad); }
+    button.gold { background: var(--gold); color: #090b16; }
+    .game-tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      align-content: space-between;
+    }
+    .tag { font-size: 11.5px; color: #93c5fd; font-weight: 700; }
+    .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 360px; }
+    .mine-cell {
+      aspect-ratio: 1;
+      background: #17203d;
+      border: 1px solid var(--border);
+      font-size: 18px;
+    }
+    .mine-cell.safe { background: rgba(22,163,74,.25); border-color: var(--ok); }
+    .mine-cell.boom { background: rgba(220,38,38,.35); border-color: var(--bad); }
+    .apple-rows { display: grid; gap: 8px; max-width: 420px; }
+    .apple-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .crash-box {
+      background: #070b17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .deposit-box {
+      border: 1px dashed var(--acc);
+      background: #0b132b;
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .tx-card, .quest-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--panel-2);
+      display: grid;
+      gap: 8px;
+    }
+    .wheel-wrap { display: grid; justify-items: center; gap: 10px; }
+    canvas#wheelCanvas { max-width: 100%; border-radius: 50%; border: 3px solid var(--border); }
+    .pointer {
+      width: 0; height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--gold);
+      margin-bottom: -6px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, .82);
+      display: none;
+      place-items: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-card { width: min(560px, 100%); max-height: 90vh; overflow: auto; }
+  </style>
 </head>
 <body>
-<header><h1>🌍 Coin World</h1><small>العب واجمع الكوينز واستمتع بالمكافآت</small></header>
+  <div class="wrap">
+    <!-- الدخول والحالة -->
+    <section class="card col" id="authBox">
+      <div class="row" style="justify-content: space-between;">
+        <h1>Coin World Pro</h1>
+        <div class="wallets">
+          <span class="pill gold">كوينز: <strong id="coinsText">0</strong></span>
+          <span class="pill cyan">فلوس: <strong id="moneyText">0.00</strong> ج</span>
+        </div>
+      </div>
+      <div class="row">
+        <input id="emailInput" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+        <input id="passwordInput" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+        <button id="loginBtn" type="button">دخول</button>
+        <button id="signupBtn" type="button" class="sec">حساب جديد</button>
+        <button id="logoutBtn" type="button" class="sec" style="display:none;">خروج</button>
+      </div>
+      <p id="statusText" class="muted">جاهز لتسجيل الدخول.</p>
+    </section>
 
-<div class="container">
+    <!-- التنقل وإعداد الرهان -->
+    <section class="card col">
+      <div class="row" style="justify-content: space-between;">
+        <div class="row">
+          <button id="gamesNavBtn" type="button">الألعاب (54+)</button>
+          <button id="questsNavBtn" type="button" class="sec">المهمات</button>
+          <button id="wheelNavBtn" type="button" class="sec">عجلة الحظ</button>
+          <button id="giftsNavBtn" type="button" class="sec">الهدايا</button>
+          <button id="convertNavBtn" type="button" class="sec">تحويل الكوينز</button>
+          <button id="walletNavBtn" type="button" class="sec">المحفظة</button>
+          <button id="adminNavBtn" type="button" class="sec" style="display:none;">لوحة الإدارة</button>
+        </div>
+        <div class="row">
+          <label class="muted" for="currencyMode">اللعب بـ:</label>
+          <select id="currencyMode">
+            <option value="coins">كوينز</option>
+            <option value="money">فلوس (جنيه)</option>
+          </select>
+          <input id="betAmount" type="number" min="1" step="1" value="10" placeholder="قيمة الرهان">
+        </div>
+      </div>
+    </section>
 
-<section id="authSection" class="card">
-<h2>تسجيل الدخول / إنشاء حساب</h2>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="signupBtn">إنشاء حساب جديد</button>
-<button id="loginBtn" class="secondary">تسجيل الدخول</button>
-<div id="message"></div>
-</section>
+    <!-- الألعاب -->
+    <section class="card col" id="gamesSection">
+      <h2>الألعاب الرئيسية</h2>
+      <div class="grid-2">
+        <!-- كراش -->
+        <div class="sub-card">
+          <div class="row" style="justify-content: space-between;">
+            <h3>1. كراش (Crash)</h3>
+            <span class="tag">مضاعف حي</span>
+          </div>
+          <div class="crash-box" id="crashDisplay">1.00x</div>
+          <div class="row">
+            <button id="crashStartBtn" type="button" class="ok">بدء الجولة</button>
+            <button id="crashCashBtn" type="button" class="gold" disabled>سحب الأرباح</button>
+          </div>
+        </div>
 
-<section id="appSection" class="hidden">
-<div class="card">
-<div style="display:flex;justify-content:space-between;align-items:center">
-<h2>أهلاً بك في Coin World 👋</h2>
-<button id="logoutBtn" style="width:auto">خروج</button>
-</div>
-<div class="balance">
-<div class="card"><div class="coin">🪙 Coins</div><h2 id="coins">0</h2></div>
-<div class="card"><div class="cash">💵 الرصيد النقدي</div><h2 id="cash">0 جنيه</h2></div>
-</div>
-</div>
+        <!-- الكريستالة -->
+        <div class="sub-card">
+          <div class="row" style="justify-content: space-between;">
+            <h3>2. الكريستالة (Crystal)</h3>
+            <span class="tag">اختيار جوهرة</span>
+          </div>
+          <p class="muted">اختر كريستالة من 4؛ الكريستالة الذهبية تضاعف رهانك 2.6x.</p>
+          <div class="row" id="crystalButtons">
+            <button type="button" class="sec crystal-pick" data-idx="0">💎 1</button>
+            <button type="button" class="sec crystal-pick" data-idx="1">💎 2</button>
+            <button type="button" class="sec crystal-pick" data-idx="2">💎 3</button>
+            <button type="button" class="sec crystal-pick" data-idx="3">💎 4</button>
+          </div>
+          <p id="crystalResult" class="muted">جاهز للعب.</p>
+        </div>
 
-<div class="card">
-<h2>🎮 الألعاب</h2>
-<p><small>الألعاب التالية تجريبية وتمنح كوينز افتراضية فقط.</small></p>
-<div class="grid" id="games"></div>
-</div>
+        <!-- القنابل -->
+        <div class="sub-card">
+          <div class="row" style="justify-content: space-between;">
+            <h3>3. القنابل (Mines 5×5)</h3>
+            <span class="tag" id="minesMult">1.00x</span>
+          </div>
+          <div class="mines-grid" id="minesGrid"></div>
+          <div class="row">
+            <button id="minesStartBtn" type="button">جولة جديدة</button>
+            <button id="minesCashBtn" type="button" class="ok" disabled>تحصيل</button>
+          </div>
+        </div>
 
-<div class="card">
-<h2>🎡 عجلة الحظ اليومية</h2>
-<p>احصل على مكافأة كوينز افتراضية مرة كل 24 ساعة.</p>
-<button id="wheelBtn">لف العجلة</button>
-<h3 id="wheelResult"></h3>
-</div>
+        <!-- التفاحة -->
+        <div class="sub-card">
+          <div class="row" style="justify-content: space-between;">
+            <h3>4. التفاحة (Apple Tower)</h3>
+            <span class="tag" id="appleLevel">الدور: 0</span>
+          </div>
+          <div class="apple-rows" id="appleRows"></div>
+          <div class="row">
+            <button id="appleStartBtn" type="button">بدء البرج</button>
+            <button id="appleCashBtn" type="button" class="ok" disabled>سحب الربح</button>
+          </div>
+        </div>
+      </div>
 
-<div class="card">
-<h2>🎯 المهام اليومية</h2>
-<p>سجل دخولك يومياً لتحصل على مكافأة.</p>
-<button id="dailyBtn">استلام مكافأة اليوم</button>
-</div>
+      <!-- صح أو غلط -->
+      <div class="sub-card">
+        <div class="row" style="justify-content: space-between;">
+          <h3>5. صح أو غلط (True / False)</h3>
+          <span class="tag">+1.8x عند الإجابة الصحيحة</span>
+        </div>
+        <p id="tfQuestionText">جاري تحميل السؤال...</p>
+        <div class="row">
+          <button id="tfTrueBtn" type="button" class="ok">صح</button>
+          <button id="tfFalseBtn" type="button" class="bad">غلط</button>
+          <button id="tfNextBtn" type="button" class="sec">سؤال جديد</button>
+        </div>
+      </div>
 
-<div class="card">
-<h2>💳 شحن الرصيد النقدي</h2>
-<p>إرسال طلب شحن يدوي للمراجعة.</p>
-<input id="depositAmount" type="number" min="1" placeholder="المبلغ بالجنيه">
-<input id="depositPhone" placeholder="رقم فودافون كاش الذي تم التحويل منه">
-<input id="depositRef" placeholder="رقم العملية أو مرجع التحويل">
-<button id="depositBtn">إرسال طلب الشحن</button>
-</div>
+      <!-- كتالوج 50+ لعبة -->
+      <div class="col">
+        <div class="row" style="justify-content: space-between;">
+          <h3>كتالوج 50+ لعبة إضافية</h3>
+          <div class="row" style="flex:0 1 340px;">
+            <select id="catFilter">
+              <option value="all">كل الفئات</option>
+              <option value="حظ">حظ</option>
+              <option value="ذكاء">ذكاء</option>
+              <option value="مهارة">مهارة</option>
+              <option value="أركيد">أركيد</option>
+              <option value="بطاقات">بطاقات</option>
+            </select>
+            <input id="gameSearch" type="search" placeholder="ابحث عن لعبة...">
+          </div>
+        </div>
+        <div id="catalogGrid" class="games-grid"></div>
+      </div>
+    </section>
 
-<div class="card">
-<h2>💸 طلب سحب الرصيد النقدي</h2>
-<input id="withdrawAmount" type="number" min="1" placeholder="المبلغ بالجنيه">
-<input id="withdrawPhone" placeholder="رقم فودافون كاش">
-<button id="withdrawBtn">إرسال طلب السحب</button>
-<small>طلبات السحب تحتاج مراجعة يدوية. لا يتم اعتماد أي رصيد قبل التحقق.</small>
-</div>
+    <!-- المهمات -->
+    <section class="card col" id="questsSection" style="display:none;">
+      <h2>المهمات اليومية</h2>
+      <div id="questsList" class="col"></div>
+    </section>
 
-<div class="card">
-<h2>📋 حالة الطلبات</h2>
-<div id="requests">لا توجد طلبات بعد.</div>
-</div>
-</section>
-</div>
+    <!-- عجلة الحظ -->
+    <section class="card col" id="wheelSection" style="display:none;">
+      <h2>عجلة الحظ اليومية</h2>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="280" height="280"></canvas>
+        <button id="spinWheelBtn" type="button" class="gold">لف العجلة (مرة كل 24 ساعة)</button>
+        <p id="wheelStatus" class="muted">الجوائز: 10، 25، 50، 100، 200، 500 كوينز.</p>
+      </div>
+    </section>
 
-<script type="module">
-import { initializeApp } from
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    <!-- الهدايا -->
+    <section class="card col" id="giftsSection" style="display:none;">
+      <h2>الهدايا والمكافآت</h2>
+      <div class="grid-2">
+        <div class="sub-card">
+          <h3>صندوق الهدية اليومي</h3>
+          <p class="muted">احصل على +75 كوينز كل 24 ساعة.</p>
+          <button id="dailyGiftBtn" type="button" class="ok">استلام الهدية اليومية</button>
+          <p id="dailyGiftStatus" class="muted">سجّل دخولك للتحقق.</p>
+        </div>
+        <div class="sub-card">
+          <h3>تفعيل كود هدية</h3>
+          <p class="muted">أكواد جاهزة: <strong>COIN100</strong> أو <strong>VIP50</strong></p>
+          <div class="row">
+            <input id="promoCodeInput" type="text" placeholder="أدخل الكود">
+            <button id="redeemCodeBtn" type="button">تفعيل</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-import {
- getAuth, createUserWithEmailAndPassword,
- signInWithEmailAndPassword, signOut,
- onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    <!-- تحويل الكوينز إلى فلوس -->
+    <section class="card col" id="convertSection" style="display:none;">
+      <h2>تحويل الكوينز إلى فلوس</h2>
+      <p class="muted">سعر التحويل: كل <strong>100 كوينز</strong> = <strong>1 جنيه</strong>.</p>
+      <div class="row">
+        <input id="convertCoinsInput" type="number" min="100" step="100" placeholder="عدد الكوينز (مضاعفات 100)">
+        <button id="convertCoinsBtn" type="button" class="gold">تحويل الآن</button>
+      </div>
+    </section>
 
-import {
- getDatabase, ref, set, get, update, push, runTransaction
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    <!-- المحفظة -->
+    <section class="card col" id="walletSection" style="display:none;">
+      <h2>المحفظة (إيداع / سحب فلوس)</h2>
+      <div id="depositInfoBox" class="deposit-box" style="display:none;">
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <strong>تعليمات الإيداع (فودافون كاش):</strong>
+            <div class="muted">حوّل إلى الرقم: <strong id="vodafoneNumberText">01062708100</strong></div>
+          </div>
+          <button id="copyVodafoneBtn" type="button" class="sec">نسخ الرقم</button>
+        </div>
+        <p class="muted">InstaPay: غير مفعّل حالياً.</p>
+      </div>
+      <div class="row">
+        <select id="txType">
+          <option value="deposit">إيداع</option>
+          <option value="withdraw">سحب</option>
+        </select>
+        <input id="txAmount" type="number" min="1" step="1" placeholder="المبلغ بالجنيه">
+        <input id="txSenderPhone" type="tel" placeholder="رقم المحول منه (اختياري)">
+        <button id="submitTxBtn" type="button">إرسال الطلب</button>
+      </div>
+    </section>
 
-/* ضع بيانات مشروع Firebase الخاص بك هنا */
-const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_PROJECT.firebaseapp.com",
- databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
- projectId: "YOUR_PROJECT",
- storageBucket: "YOUR_PROJECT.appspot.com",
- messagingSenderId: "YOUR_SENDER_ID",
- appId: "YOUR_APP_ID"
-};
+    <!-- لوحة الإدارة -->
+    <section class="card col" id="adminSection" style="display:none;">
+      <h2>لوحة تحكم الإدارة</h2>
+      <div id="adminTxList" class="col"></div>
+    </section>
+  </div>
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
+  <!-- نافذة تشغيل ألعاب الكتالوج -->
+  <div class="modal-backdrop" id="gameModal">
+    <div class="card modal-card col">
+      <div class="row" style="justify-content: space-between;">
+        <h3 id="modalTitle">لعبة</h3>
+        <button id="closeModalBtn" type="button" class="sec">إغلاق</button>
+      </div>
+      <p id="modalDesc" class="muted"></p>
+      <div class="row">
+        <button id="modalPlayBtn" type="button" class="ok">العب الجولة الآن</button>
+      </div>
+      <p id="modalResult" class="muted"></p>
+    </div>
+  </div>
 
-const $ = id => document.getElementById(id);
-let currentUser = null;
+  <script type="module">
+    const PAYMENT_CONFIG = {
+      vodafoneCash: "01062708100",
+      instaPay: "غير مفعّل حالياً"
+    };
 
-function message(text){
- $("message").textContent = text;
-}
+    const firebaseConfig = {
+      apiKey: "AIzaSyBwvygW1QuEz743xi1D_PBPUX1ZQVJBkxE",
+      authDomain: "coinx-app-54965.firebaseapp.com",
+      databaseURL: "https://coinx-app-54965-default-rtdb.firebaseio.com",
+      projectId: "coinx-app-54965",
+      storageBucket: "coinx-app-54965.firebasestorage.app",
+      messagingSenderId: "278250825659",
+      appId: "1:278250825659:web:46e6a6003c3b91b162069e",
+      measurementId: "G-0KTS5ZG3W1"
+    };
 
-function userRef(path){
- return ref(db, "users/" + currentUser.uid + "/" + path);
-}
+    const COINS_PER_EGP = 100;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const WHEEL_PRIZES = [10, 25, 50, 100, 200, 500];
+    const PROMO_CODES = { COIN100: 100, VIP50: 50 };
 
-async function loadUser(){
- if(!currentUser) return;
- const snapshot = await get(userRef(""));
- if(!snapshot.exists()){
-   await set(userRef(""), {
-     coins: 100,
-     cash: 0,
-     createdAt: Date.now()
-   });
- }
- const data = (await get(userRef(""))).val() || {};
- $("coins").textContent = data.coins || 0;
- $("cash").textContent = (data.cash || 0) + " جنيه";
- await loadRequests();
-}
+    const TF_QUESTIONS = [
+      { q: "الأرض تدور حول الشمس مرة واحدة كل 24 ساعة؟", a: false },
+      { q: "الماء يغلي عند 100 درجة مئوية في الظروف القياسية؟", a: true },
+      { q: "الذهب عنصر كيميائي رمزه Au؟", a: true },
+      { q: "المحيط الهادئ أصغر من المحيط الهندي؟", a: false },
+      { q: "الضوء أسرع من الصوت؟", a: true }
+    ];
 
-function showApp(loggedIn){
- $("authSection").classList.toggle("hidden", loggedIn);
- $("appSection").classList.toggle("hidden", !loggedIn);
-}
+    const QUESTS = [
+      { id: "plays_5", title: "العب 5 جولات في أي لعبة", target: 5, reward: 60, field: "plays" },
+      { id: "wins_2", title: "اكسب جولتين في الألعاب", target: 2, reward: 120, field: "wins" },
+      { id: "tx_1", title: "أرسل طلب إيداع أو سحب", target: 1, reward: 150, field: "txCount" }
+    ];
 
-$("signupBtn").onclick = async ()=>{
- try{
-   const credential = await createUserWithEmailAndPassword(
-     auth, $("email").value.trim(), $("password").value
-   );
-   await set(ref(db,"users/"+credential.user.uid),{
-     coins:100,cash:0,createdAt:Date.now()
-   });
-   message("تم إنشاء الحساب بنجاح");
- }catch(e){message(e.message);}
-};
+    const CATALOG_NAMES = [
+      "روليت ملكي","نرد سريع","سلوتس النيون","سلم الحظ","سباق العملات","برج الذهب","كنز الفرعون","صياد الجواهر",
+      "دومينو الليل","بوكر الخاطف","بلاك جاك سولو","باكارات السريع","تارجت القناص","قفزة الفضاء","متاهة الظل","توازن الكرة",
+      "سقوط الكتل","مطاردة الكوينز","درع المقاتل","كرة النار","نجمة المحيط","ساحة التنين","مفاتيح القصر","صندوق الغموض",
+      "قطار السرعة","عجلة الماس","تحدي الذاكرة","كلمات البرق","حساب سريع","سودوكو مصغر","شطرنج خاطف","تقاطع الأرقام",
+      "موجة الكريستال","صائد القنابل","نفق الزمن","بركان الحظ","غابة الزمرد","قمة الجليد","سفينة القراصنة","جسر الأمل",
+      "بطاقة الحظ","مكعبات القدر","شرارة الفوز","ساعة الرمل","تاج الملوك","أبراج الكوينز","سباق النجوم","كهف الكنوز",
+      "مغامرة الصحراء","حديقة الهدايا","لغز المجرة","دوري الأبطال","رمية الجزاء","حارس المرمى"
+    ];
+    const CATS = ["حظ", "ذكاء", "مهارة", "أركيد", "بطاقات"];
+    const CATALOG = CATALOG_NAMES.map((name, i) => ({
+      id: `g_${i + 1}`,
+      name,
+      cat: CATS[i % CATS.length],
+      mult: Number((1.3 + (i % 7) * 0.25).toFixed(2))
+    }));
 
-$("loginBtn").onclick = async ()=>{
- try{
-   await signInWithEmailAndPassword(
-     auth,$("email").value.trim(),$("password").value
-   );
- }catch(e){message(e.message);}
-};
+    const el = {
+      email: document.getElementById("emailInput"),
+      password: document.getElementById("passwordInput"),
+      loginBtn: document.getElementById("loginBtn"),
+      signupBtn: document.getElementById("signupBtn"),
+      logoutBtn: document.getElementById("logoutBtn"),
+      statusText: document.getElementById("statusText"),
+      coinsText: document.getElementById("coinsText"),
+      moneyText: document.getElementById("moneyText"),
+      currencyMode: document.getElementById("currencyMode"),
+      betAmount: document.getElementById("betAmount"),
+      gamesNavBtn: document.getElementById("gamesNavBtn"),
+      questsNavBtn: document.getElementById("questsNavBtn"),
+      wheelNavBtn: document.getElementById("wheelNavBtn"),
+      giftsNavBtn: document.getElementById("giftsNavBtn"),
+      convertNavBtn: document.getElementById("convertNavBtn"),
+      walletNavBtn: document.getElementById("walletNavBtn"),
+      adminNavBtn: document.getElementById("adminNavBtn"),
+      gamesSection: document.getElementById("gamesSection"),
+      questsSection: document.getElementById("questsSection"),
+      wheelSection: document.getElementById("wheelSection"),
+      giftsSection: document.getElementById("giftsSection"),
+      convertSection: document.getElementById("convertSection"),
+      walletSection: document.getElementById("walletSection"),
+      adminSection: document.getElementById("adminSection"),
+      depositInfoBox: document.getElementById("depositInfoBox"),
+      vodafoneNumberText: document.getElementById("vodafoneNumberText"),
+      copyVodafoneBtn: document.getElementById("copyVodafoneBtn"),
+      txType: document.getElementById("txType"),
+      txAmount: document.getElementById("txAmount"),
+      txSenderPhone: document.getElementById("txSenderPhone"),
+      submitTxBtn: document.getElementById("submitTxBtn"),
+      adminTxList: document.getElementById("adminTxList"),
+      crashDisplay: document.getElementById("crashDisplay"),
+      crashStartBtn: document.getElementById("crashStartBtn"),
+      crashCashBtn: document.getElementById("crashCashBtn"),
+      crystalResult: document.getElementById("crystalResult"),
+      minesGrid: document.getElementById("minesGrid"),
+      minesMult: document.getElementById("minesMult"),
+      minesStartBtn: document.getElementById("minesStartBtn"),
+      minesCashBtn: document.getElementById("minesCashBtn"),
+      appleRows: document.getElementById("appleRows"),
+      appleLevel: document.getElementById("appleLevel"),
+      appleStartBtn: document.getElementById("appleStartBtn"),
+      appleCashBtn: document.getElementById("appleCashBtn"),
+      tfQuestionText: document.getElementById("tfQuestionText"),
+      tfTrueBtn: document.getElementById("tfTrueBtn"),
+      tfFalseBtn: document.getElementById("tfFalseBtn"),
+      tfNextBtn: document.getElementById("tfNextBtn"),
+      catFilter: document.getElementById("catFilter"),
+      gameSearch: document.getElementById("gameSearch"),
+      catalogGrid: document.getElementById("catalogGrid"),
+      questsList: document.getElementById("questsList"),
+      wheelCanvas: document.getElementById("wheelCanvas"),
+      spinWheelBtn: document.getElementById("spinWheelBtn"),
+      wheelStatus: document.getElementById("wheelStatus"),
+      dailyGiftBtn: document.getElementById("dailyGiftBtn"),
+      dailyGiftStatus: document.getElementById("dailyGiftStatus"),
+      promoCodeInput: document.getElementById("promoCodeInput"),
+      redeemCodeBtn: document.getElementById("redeemCodeBtn"),
+      convertCoinsInput: document.getElementById("convertCoinsInput"),
+      convertCoinsBtn: document.getElementById("convertCoinsBtn"),
+      gameModal: document.getElementById("gameModal"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalDesc: document.getElementById("modalDesc"),
+      modalPlayBtn: document.getElementById("modalPlayBtn"),
+      modalResult: document.getElementById("modalResult"),
+      closeModalBtn: document.getElementById("closeModalBtn")
+    };
 
-$("logoutBtn").onclick = ()=>signOut(auth);
+    el.vodafoneNumberText.textContent = PAYMENT_CONFIG.vodafoneCash;
 
-onAuthStateChanged(auth, async user=>{
- currentUser = user;
- showApp(!!user);
- if(user) await loadUser();
-});
+    let fb = null, firebaseReady = false, currentUser = null, isAdmin = false;
+    let unsubUser = null, unsubTx = null;
+    let userMeta = { balance: 0, money: 0, stats: {}, claimedQuests: {}, claimedCodes: {}, lastSpinAt: 0, lastGiftAt: 0 };
 
-/* إنشاء 50 لعبة تجريبية */
-const gameNames = [
-"تخمين الرقم","اختبار الذاكرة","اختيار الصندوق","تحدي السرعة",
-"اختبار التركيز","تحدي الألوان","اختبار الحروف","تحدي الحساب",
-"صيد النجوم","تحدي الأشكال","اختبار الذكاء","لعبة الترتيب",
-"تحدي الأرقام","اختبار الانتباه","تحدي الكلمات","لعبة المطابقة",
-"تحدي الوقت","اختبار السرعة 2","صيد الكنز","تحدي الذاكرة 2",
-"الألوان السريعة","اختبار الجمع","اختبار الطرح","تحدي الرموز",
-"لعبة التسلسل","اختبار الملاحظة","تحدي الحروف 2","صيد العملات",
-"اختبار التفكير","تحدي الدقة","تحدي النقاط","اختبار التذكر",
-"لعبة الاختيارات","تحدي النجوم","اختبار الأنماط","تحدي الصور",
-"لعبة الألغاز","تحدي التركيز 2","اختبار السرعة 3","تحدي الأشكال 2",
-"لعبة الكنز","اختبار الحساب 2","تحدي الذاكرة 3","لعبة الكلمات",
-"تحدي الأرقام 2","اختبار المطابقة 2","صيد الجواهر","تحدي الذكاء 2",
-"لعبة الترتيب 2","التحدي النهائي"
-];
+    const SECTIONS = [el.gamesSection, el.questsSection, el.wheelSection, el.giftsSection, el.convertSection, el.walletSection, el.adminSection];
+    const NAVS = [el.gamesNavBtn, el.questsNavBtn, el.wheelNavBtn, el.giftsNavBtn, el.convertNavBtn, el.walletNavBtn, el.adminNavBtn];
 
-const gamesContainer = $("games");
+    function setStatus(msg) { if (el.statusText) el.statusText.textContent = msg; }
 
-gameNames.forEach((name,index)=>{
- const div = document.createElement("div");
- div.className = "game";
- const title = document.createElement("b");
- title.textContent = "🎮 " + name;
- const button = document.createElement("button");
- button.textContent = "العب بالكوينز";
- button.onclick = ()=>playGame(index);
- div.append(title,button);
- gamesContainer.appendChild(div);
-});
+    function showSection(sec, btn = null) {
+      SECTIONS.forEach((s) => s && s.style.setProperty("display", s === sec ? "grid" : "none", "important"));
+      NAVS.forEach((b) => b && b.classList.toggle("sec", b !== btn));
+      syncDepositBox();
+      if (sec === el.adminSection) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
-async function playGame(index){
- if(!currentUser) return;
- const cost = 5;
- const result = await runTransaction(userRef("coins"),coins=>{
-   if(typeof coins !== "number" || coins < cost) return;
-   return coins-cost;
- });
- if(!result.committed){
-   alert("رصيد الكوينز غير كافي");
-   return;
- }
- const reward = Math.floor(Math.random()*11)+1;
- await runTransaction(userRef("coins"),coins=>
-   (coins||0)+reward
- );
- await loadUser();
- alert("انتهت الجولة! مكافأتك: "+reward+" كوينز افتراضية");
-}
+    function syncDepositBox() {
+      const visible = el.walletSection && getComputedStyle(el.walletSection).display !== "none";
+      const isDeposit = el.txType && el.txType.value === "deposit";
+      if (el.depositInfoBox) el.depositInfoBox.style.setProperty("display", visible && isDeposit ? "grid" : "none", "important");
+    }
 
-/* عجلة يومية */
-$("wheelBtn").onclick = async ()=>{
- try{
-   const today = new Date().toISOString().slice(0,10);
-   const last = await get(userRef("lastWheel"));
-   if(last.val() === today){
-     $("wheelResult").textContent = "استخدمت العجلة اليوم بالفعل";
-     return;
-   }
-   const reward = Math.floor(Math.random()*40)+10;
-   await runTransaction(userRef("coins"),coins=>(coins||0)+reward);
-   await set(userRef("lastWheel"),today);
-   $("wheelResult").textContent = "مبروك! حصلت على "+reward+" كوينز";
-   await loadUser();
- }catch(e){alert(e.message);}
-};
+    function getBet() {
+      const v = Number(el.betAmount?.value || 0);
+      if (!Number.isFinite(v) || v <= 0) { setStatus("أدخل قيمة رهان صحيحة."); return null; }
+      return v;
+    }
 
-/* مكافأة تسجيل الدخول اليومية */
-$("dailyBtn").onclick = async ()=>{
- try{
-   const today = new Date().toISOString().slice(0,10);
-   const last = await get(userRef("lastDaily"));
-   if(last.val() === today){
-     alert("استلمت مكافأة اليوم بالفعل");
-     return;
-   }
-   await runTransaction(userRef("coins"),coins=>(coins||0)+20);
-   await set(userRef("lastDaily"),today);
-   alert("تم إضافة 20 كوينز لحسابك");
-   await loadUser();
- }catch(e){alert(e.message);}
-};
+    function getMode() { return el.currencyMode?.value === "money" ? "money" : "coins"; }
+    function fmtAmount(v, mode) { return mode === "money" ? `${Number(v).toFixed(2)} ج` : `${Math.round(v)} كوينز`; }
 
-/* طلبات الشحن والسحب: لا تعدل الرصيد تلقائياً */
-async function createRequest(type,amount,phone,reference=""){
- if(!currentUser) throw new Error("سجل الدخول أولاً");
- if(!Number.isFinite(amount)||amount<=0) throw new Error("أدخل مبلغاً صحيحاً");
- if(!phone.trim()) throw new Error("أدخل رقم المحفظة");
- await push(ref(db,"requests"),{
-   uid:currentUser.uid,
-   type,
-   amount,
-   phone:phone.trim(),
-   reference:reference.trim(),
-   status:"pending",
-   createdAt:Date.now()
- });
-}
+    async function adjustBalance(mode, delta) {
+      const path = mode === "money" ? `users/${currentUser.uid}/money` : `users/${currentUser.uid}/balance`;
+      const ref = fb.dbMod.ref(fb.db, path);
+      const res = await fb.dbMod.runTransaction(ref, (cur) => {
+        const current = Number(cur || 0);
+        const next = current + Number(delta);
+        if (next < 0) return;
+        return mode === "money" ? Number(next.toFixed(2)) : Math.round(next);
+      });
+      return res.committed;
+    }
 
-$("depositBtn").onclick = async ()=>{
- try{
-   const amount = Number($("depositAmount").value);
-   await createRequest("deposit",amount,$("depositPhone").value,$("depositRef").value);
-   alert("تم إرسال طلب الشحن للمراجعة");
-   await loadRequests();
- }catch(e){alert(e.message);}
-};
+    async function incStat(field, by = 1) {
+      if (!firebaseReady || !currentUser) return;
+      await fb.dbMod.runTransaction(fb.dbMod.ref(fb.db, `users/${currentUser.uid}/stats/${field}`), (v) => Number(v || 0) + by);
+    }
 
-$("withdrawBtn").onclick = async ()=>{
- try{
-   const amount = Number($("withdrawAmount").value);
-   const phone = $("withdrawPhone").value;
-   const data = (await get(userRef(""))).val() || {};
-   if(amount > (data.cash||0)){
-     alert("الرصيد النقدي غير كافي");
-     return;
-   }
-   await createRequest("withdraw",amount,phone);
-   alert("تم إرسال طلب السحب للمراجعة");
-   await loadRequests();
- }catch(e){alert(e.message);}
-};
+    // كراش
+    let crashTimer = null, crashMult = 1, crashPoint = 1, crashBet = 0, crashMode = "coins", crashActive = false;
+    el.crashStartBtn?.addEventListener("click", async () => {
+      if (!currentUser || crashActive) return setStatus("سجّل دخولك أولاً.");
+      const bet = getBet(); if (!bet) return;
+      const mode = getMode();
+      if (!(await adjustBalance(mode, -bet))) return setStatus("رصيدك غير كافٍ.");
+      await incStat("plays");
+      crashActive = true; crashBet = bet; crashMode = mode; crashMult = 1;
+      crashPoint = Number((1 + Math.random() * 3.5).toFixed(2));
+      el.crashStartBtn.disabled = true; el.crashCashBtn.disabled = false;
+      crashTimer = setInterval(() => {
+        crashMult = Number((crashMult + 0.08).toFixed(2));
+        el.crashDisplay.textContent = `${crashMult.toFixed(2)}x`;
+        if (crashMult >= crashPoint) {
+          clearInterval(crashTimer); crashActive = false;
+          el.crashDisplay.textContent = `CRASH @ ${crashPoint.toFixed(2)}x`;
+          el.crashStartBtn.disabled = false; el.crashCashBtn.disabled = true;
+          setStatus("انهار المنحنى قبل السحب!");
+        }
+      }, 140);
+    });
 
-async function loadRequests(){
- const snapshot = await get(ref(db,"requests"));
- const all = snapshot.val() || {};
- const mine = Object.values(all).filter(x=>x.uid===currentUser.uid);
- $("requests").innerHTML = "";
- if(!mine.length){
-   $("requests").textContent = "لا توجد طلبات بعد.";
-   return;
- }
- mine.reverse().forEach(item=>{
-   const div = document.createElement("p");
-   div.textContent =
-    (item.type==="deposit"?"شحن":"سحب")+" - "+
-    item.amount+" جنيه - "+
-    (item.status==="pending"?"قيد المراجعة":item.status);
-   $("requests").appendChild(div);
- });
-}
-</script>
-</body>
-</html>
+    el.crashCashBtn?.addEventListener("click", async () => {
+      if (!crashActive) return;
+      clearInterval(crashTimer); crashActive = false;
+      const payout = crashBet * crashMult;
+      await adjustBalance(crashMode, payout);
+      await incStat("wins");
+      el.crashStartBtn.disabled = false; el.crashCashBtn.disabled = true;
+      setStatus(`تم سحب ${fmtAmount(payout, crashMode)} على ${crashMult.toFixed(2)}x!`);
+    });
+
+    // الكريستالة
+    document.querySelectorAll(".crystal-pick").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!currentUser) return setStatus("سجّل دخولك أولاً.");
+        const bet = getBet(); if (!bet) return;
+        const mode = getMode();
+        if (!(await adjustBalance(mode, -bet))) return setStatus("رصيدك غير كافٍ.");
+        await incStat("plays");
+        const pick = Number(btn.dataset.idx);
+        const winIdx = Math.floor(Math.random() * 4);
+        if (pick === winIdx) {
+          const prize = bet * 2.6;
+          await adjustBalance(mode, prize);
+          await incStat("wins");
+          el.crystalResult.textContent = `كريستالة ذهبية! ربحت ${fmtAmount(prize, mode)}.`;
+        } else {
+          el.crystalResult.textContent = `الكريستالة الذهبية كانت رقم ${winIdx + 1}.`;
+        }
+      });
+    });
+
+    // القنابل
+    let minesActive = false, minesBombs = new Set(), minesPicked = 0, minesBet = 0, minesMode = "coins";
+    function buildMinesBoard() {
+      el.minesGrid.innerHTML = "";
+      for (let i = 0; i < 25; i++) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mine-cell"; b.textContent = "■";
+        b.addEventListener("click", async () => {
+          if (!minesActive || b.disabled) return;
+          b.disabled = true;
+          if (minesBombs.has(i)) {
+            b.classList.add("boom"); b.textContent = "💣"; minesActive = false;
+            el.minesCashBtn.disabled = true; setStatus("انفجرت قنبلة!");
+          } else {
+            b.classList.add("safe"); b.textContent = "✦"; minesPicked++;
+            const mult = Number((1 + minesPicked * 0.25).toFixed(2));
+            el.minesMult.textContent = `${mult.toFixed(2)}x`;
+            el.minesCashBtn.disabled = false;
+          }
+        });
+        el.minesGrid.appendChild(b);
+      }
+    }
+    el.minesStartBtn?.addEventListener("click", async () => {
+      if (!currentUser) return setStatus("سجّل دخولك أولاً.");
+      const bet = getBet(); if (!bet) return;
+      const mode = getMode();
+      if (!(await adjustBalance(mode, -bet))) return setStatus("رصيدك غير كافٍ.");
+      await incStat("plays");
+      minesActive = true; minesBet = bet; minesMode = mode; minesPicked = 0;
+      minesBombs = new Set();
+      while (minesBombs.size < 5) minesBombs.add(Math.floor(Math.random() * 25));
+      el.minesMult.textContent = "1.00x"; el.minesCashBtn.disabled = true;
+      buildMinesBoard();
+    });
+    el.minesCashBtn?.addEventListener("click", async () => {
+      if (!minesActive || minesPicked === 0) return;
+      const mult = 1 + minesPicked * 0.25;
+      const payout = minesBet * mult;
+      minesActive = false; el.minesCashBtn.disabled = true;
+      await adjustBalance(minesMode, payout); await incStat("wins");
+      setStatus(`تم تحصيل ${fmtAmount(payout, minesMode)} من القنابل.`);
+    });
+    buildMinesBoard();
+
+    // التفاحة
+    let appleActive = false, appleRow = 0, appleBet = 0, appleMode = "coins";
+    function buildAppleTower() {
+      el.appleRows.innerHTML = "";
+      for (let r = 4; r >= 0; r--) {
+        const row = document.createElement("div"); row.className = "apple-row";
+        const bombCol = Math.floor(Math.random() * 3);
+        for (let c = 0; c < 3; c++) {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "sec"; btn.textContent = `🍎 ${r + 1}`;
+          btn.addEventListener("click", async () => {
+            if (!appleActive || r !== appleRow) return;
+            if (c === bombCol) {
+              btn.className = "bad"; btn.textContent = "💀"; appleActive = false;
+              el.appleCashBtn.disabled = true; setStatus("سقطت التفاحة في الدور " + (r + 1));
+            } else {
+              btn.className = "ok"; btn.textContent = "✓"; appleRow++;
+              el.appleLevel.textContent = `الدور: ${appleRow}`;
+              el.appleCashBtn.disabled = false;
+              if (appleRow === 5) {
+                const payout = appleBet * 3.2;
+                appleActive = false; el.appleCashBtn.disabled = true;
+                await adjustBalance(appleMode, payout); await incStat("wins");
+                setStatus(`أكملت البرج وربحت ${fmtAmount(payout, appleMode)}!`);
+              }
+            }
+          });
+          row.appendChild(btn);
+        }
+        el.appleRows.appendChild(row);
+      }
+    }
+    el.appleStartBtn?.addEventListener("click", async () => {
+      if (!currentUser) return setStatus("سجّل دخولك أولاً.");
+      const bet = getBet(); if (!bet) return;
+      const mode = getMode();
+      if (!(
