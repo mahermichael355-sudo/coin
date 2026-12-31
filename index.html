@@ -1,187 +1,553 @@
-<script type="module">
-  const PAYMENT_CONFIG = {
-    vodafoneCash: "01062708100",
-    instaPay: "غير مفعّل حالياً"
-  };
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coin World | العب واجمع</title>
+  <style>
+    :root {
+      --bg: #090b16;
+      --panel: #121629;
+      --border: #273055;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --acc: #3b82f6;
+      --acc-hover: #2563eb;
+      --ok: #16a34a;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .col {
+      display: grid;
+      gap: 10px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    input, select {
+      background: #0b0f1d;
+      color: var(--text);
+      flex: 1 1 200px;
+    }
+    button {
+      background: var(--acc);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--acc-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.sec { background: #1e293b; }
+    button.ok { background: var(--ok); }
+    button.bad { background: var(--bad); }
+    .deposit-box {
+      border: 1px dashed #3b82f6;
+      background: #0b132b;
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .tx-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #0d1222;
+      display: grid;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- تسجيل الدخول -->
+    <section class="card col" id="authBox">
+      <h1>Coin World</h1>
+      <div class="row">
+        <input id="emailInput" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+        <input id="passwordInput" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+      </div>
+      <div class="row">
+        <button id="loginBtn" type="button">دخول</button>
+        <button id="signupBtn" type="button" class="sec">حساب جديد</button>
+        <button id="logoutBtn" type="button" class="sec" style="display:none;">خروج</button>
+      </div>
+      <p id="statusText" class="muted">جاهز لتسجيل الدخول.</p>
+    </section>
 
-  // استبدل apiKey و appId بالقيم الحقيقية من Firebase Console لمشروع coinx-app-54965
-  const firebaseConfig = {
-    apiKey: "PASTE_REAL_API_KEY_HERE",
-    authDomain: "coinx-app-54965.firebaseapp.com",
-    databaseURL: "https://coinx-app-54965-default-rtdb.firebaseio.com",
-    projectId: "coinx-app-54965",
-    storageBucket: "coinx-app-54965.firebasestorage.app",
-    messagingSenderId: "278250825659",
-    appId: "PASTE_REAL_APP_ID_HERE",
-    measurementId: "G-XS7P4VKZ4M"
-  };
+    <!-- شريط التنقل والرصيد -->
+    <section class="card row" style="justify-content: space-between;">
+      <div class="row">
+        <button id="gamesBtn" type="button">الألعاب</button>
+        <button id="walletBtn" type="button" class="sec">المحفظة (إيداع/سحب)</button>
+        <button id="adminNavBtn" type="button" class="sec" style="display:none;">لوحة الإدارة</button>
+      </div>
+      <div>الرصيد: <strong id="balanceText">0</strong> عملة</div>
+    </section>
 
-  const el = {
-    email: document.getElementById("emailInput"),
-    password: document.getElementById("passwordInput"),
-    loginBtn: document.getElementById("loginBtn"),
-    signupBtn: document.getElementById("signupBtn"),
-    logoutBtn: document.getElementById("logoutBtn"),
-    gamesBtn: document.getElementById("gamesBtn"),
-    walletBtn: document.getElementById("walletBtn"),
-    adminNavBtn: document.getElementById("adminNavBtn"),
-    quickTapBtn: document.getElementById("quickTapBtn"),
-    balanceText: document.getElementById("balanceText"),
-    statusText: document.getElementById("statusText"),
-    gamesSection: document.getElementById("gamesSection"),
-    walletSection: document.getElementById("walletSection"),
-    adminSection: document.getElementById("adminSection"),
-    depositInfoBox: document.getElementById("depositInfoBox"),
-    vodafoneNumberText: document.getElementById("vodafoneNumberText"),
-    copyVodafoneBtn: document.getElementById("copyVodafoneBtn"),
-    adminTxList: document.getElementById("adminTxList"),
-    txType: document.getElementById("txType"),
-    txAmount: document.getElementById("txAmount"),
-    txSenderPhone: document.getElementById("txSenderPhone"),
-    submitTxBtn: document.getElementById("submitTxBtn")
-  };
+    <!-- قسم الألعاب -->
+    <section class="card col" id="gamesSection">
+      <h2>العب واجمع العملات</h2>
+      <div class="card col" style="background:#0d1222;">
+        <h3>نقرة سريعة</h3>
+        <p class="muted">اكسب +5 عملات في حسابك مباشرة.</p>
+        <div class="row">
+          <button id="quickTapBtn" type="button">العب الآن</button>
+        </div>
+      </div>
+    </section>
 
-  if (el.vodafoneNumberText) {
+    <!-- قسم المحفظة -->
+    <section class="card col" id="walletSection" style="display:none;">
+      <h2>المحفظة (إيداع / سحب)</h2>
+
+      <div id="depositInfoBox" class="deposit-box" style="display:none;">
+        <div class="row" style="justify-content: space-between;">
+          <div>
+            <strong>تعليمات الإيداع (فودافون كاش):</strong>
+            <div class="muted">حوّل المبلغ إلى الرقم: <strong id="vodafoneNumberText">01062708100</strong></div>
+          </div>
+          <button id="copyVodafoneBtn" type="button" class="sec">نسخ الرقم</button>
+        </div>
+        <p class="muted">InstaPay: غير مفعّل حالياً.</p>
+      </div>
+
+      <div class="row">
+        <select id="txType">
+          <option value="deposit">إيداع</option>
+          <option value="withdraw">سحب</option>
+        </select>
+        <input id="txAmount" type="number" min="1" step="1" placeholder="المبلغ">
+        <input id="txSenderPhone" type="tel" placeholder="رقم المحول منه (اختياري)">
+        <button id="submitTxBtn" type="button">إرسال الطلب</button>
+      </div>
+    </section>
+
+    <!-- لوحة تحكم الأدمن -->
+    <section class="card col" id="adminSection" style="display:none;">
+      <h2>لوحة تحكم الإدارة</h2>
+      <div id="adminTxList" class="col"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    const PAYMENT_CONFIG = {
+      vodafoneCash: "01062708100",
+      instaPay: "غير مفعّل حالياً"
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBwvygW1QuEz743xi1D_PBPUX1ZQVJBkxE",
+      authDomain: "coinx-app-54965.firebaseapp.com",
+      databaseURL: "https://coinx-app-54965-default-rtdb.firebaseio.com",
+      projectId: "coinx-app-54965",
+      storageBucket: "coinx-app-54965.firebasestorage.app",
+      messagingSenderId: "278250825659",
+      appId: "1:278250825659:web:46e6a6003c3b91b162069e",
+      measurementId: "G-0KTS5ZG3W1"
+    };
+
+    const el = {
+      email: document.getElementById("emailInput"),
+      password: document.getElementById("passwordInput"),
+      loginBtn: document.getElementById("loginBtn"),
+      signupBtn: document.getElementById("signupBtn"),
+      logoutBtn: document.getElementById("logoutBtn"),
+      gamesBtn: document.getElementById("gamesBtn"),
+      walletBtn: document.getElementById("walletBtn"),
+      adminNavBtn: document.getElementById("adminNavBtn"),
+      quickTapBtn: document.getElementById("quickTapBtn"),
+      balanceText: document.getElementById("balanceText"),
+      statusText: document.getElementById("statusText"),
+      gamesSection: document.getElementById("gamesSection"),
+      walletSection: document.getElementById("walletSection"),
+      adminSection: document.getElementById("adminSection"),
+      depositInfoBox: document.getElementById("depositInfoBox"),
+      vodafoneNumberText: document.getElementById("vodafoneNumberText"),
+      copyVodafoneBtn: document.getElementById("copyVodafoneBtn"),
+      adminTxList: document.getElementById("adminTxList"),
+      txType: document.getElementById("txType"),
+      txAmount: document.getElementById("txAmount"),
+      txSenderPhone: document.getElementById("txSenderPhone"),
+      submitTxBtn: document.getElementById("submitTxBtn")
+    };
+
     el.vodafoneNumberText.textContent = PAYMENT_CONFIG.vodafoneCash;
-  }
 
-  let currentUser = null;
-  let isAdmin = false;
-  let unsubscribeTx = null;
-  let unsubscribeBalance = null;
-  let firebaseReady = false;
-  let fb = null;
+    let currentUser = null;
+    let isAdmin = false;
+    let unsubscribeTx = null;
+    let unsubscribeBalance = null;
+    let firebaseReady = false;
+    let fb = null;
 
-  function setStatus(msg) {
-    if (el.statusText) el.statusText.textContent = msg;
-  }
+    function setStatus(msg) {
+      if (el.statusText) el.statusText.textContent = msg;
+    }
 
-  function showSection(target) {
-    [el.gamesSection, el.walletSection, el.adminSection].forEach((sec) => {
-      if (!sec) return;
-      sec.style.display = sec === target ? "grid" : "none";
+    function showSection(target) {
+      [el.gamesSection, el.walletSection, el.adminSection].forEach((sec) => {
+        if (!sec) return;
+        sec.style.display = sec === target ? "grid" : "none";
+      });
+    }
+
+    function syncDepositBox() {
+      const isWalletVisible = el.walletSection && el.walletSection.style.display !== "none";
+      const isDeposit = el.txType && el.txType.value === "deposit";
+      if (el.depositInfoBox) {
+        el.depositInfoBox.style.display = isWalletVisible && isDeposit ? "grid" : "none";
+      }
+    }
+
+    function cleanupListeners() {
+      if (unsubscribeTx) { unsubscribeTx(); unsubscribeTx = null; }
+      if (unsubscribeBalance) { unsubscribeBalance(); unsubscribeBalance = null; }
+    }
+
+    el.txType?.addEventListener("change", syncDepositBox);
+
+    el.copyVodafoneBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(PAYMENT_CONFIG.vodafoneCash);
+        setStatus(`تم نسخ رقم فودافون كاش: ${PAYMENT_CONFIG.vodafoneCash}`);
+      } catch {
+        setStatus(`رقم فودافون كاش: ${PAYMENT_CONFIG.vodafoneCash}`);
+      }
     });
-  }
 
-  function syncDepositBox() {
-    const isWalletVisible = el.walletSection && el.walletSection.style.display !== "none";
-    const isDeposit = el.txType && el.txType.value === "deposit";
-    if (el.depositInfoBox) {
-      el.depositInfoBox.style.display = isWalletVisible && isDeposit ? "grid" : "none";
-    }
-  }
-
-  function cleanupListeners() {
-    if (unsubscribeTx) { unsubscribeTx(); unsubscribeTx = null; }
-    if (unsubscribeBalance) { unsubscribeBalance(); unsubscribeBalance = null; }
-  }
-
-  el.txType?.addEventListener("change", syncDepositBox);
-
-  el.copyVodafoneBtn?.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(PAYMENT_CONFIG.vodafoneCash);
-      setStatus(`تم نسخ رقم فودافون كاش: ${PAYMENT_CONFIG.vodafoneCash}`);
-    } catch {
-      setStatus(`رقم فودافون كاش: ${PAYMENT_CONFIG.vodafoneCash}`);
-    }
-  });
-
-  el.gamesBtn?.addEventListener("click", () => {
-    showSection(el.gamesSection);
-    syncDepositBox();
-  });
-
-  el.walletBtn?.addEventListener("click", () => {
-    showSection(el.walletSection);
-    syncDepositBox();
-  });
-
-  el.adminNavBtn?.addEventListener("click", () => {
-    if (isAdmin) {
-      showSection(el.adminSection);
+    el.gamesBtn?.addEventListener("click", () => {
+      showSection(el.gamesSection);
       syncDepositBox();
+    });
+
+    el.walletBtn?.addEventListener("click", () => {
+      showSection(el.walletSection);
+      syncDepositBox();
+    });
+
+    el.adminNavBtn?.addEventListener("click", () => {
+      if (isAdmin) {
+        showSection(el.adminSection);
+        syncDepositBox();
+      }
+    });
+
+    async function initFirebase() {
+      try {
+        const [appMod, authMod, dbMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js")
+        ]);
+
+        const app = appMod.initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(app);
+        const db = dbMod.getDatabase(app);
+
+        fb = { appMod, authMod, dbMod, auth, db };
+        firebaseReady = true;
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          currentUser = user;
+          cleanupListeners();
+
+          if (!user) {
+            isAdmin = false;
+            if (el.logoutBtn) el.logoutBtn.style.display = "none";
+            if (el.adminNavBtn) el.adminNavBtn.style.display = "none";
+            if (el.adminSection) el.adminSection.style.display = "none";
+            if (el.balanceText) el.balanceText.textContent = "0";
+            showSection(el.gamesSection);
+            syncDepositBox();
+            setStatus("غير مسجل دخول.");
+            return;
+          }
+
+          if (el.logoutBtn) el.logoutBtn.style.display = "inline-block";
+
+          try {
+            const userRef = dbMod.ref(db, `users/${user.uid}`);
+            const snap = await dbMod.get(userRef);
+            let profile = { role: "user", balance: 0 };
+
+            if (!snap.exists()) {
+              await dbMod.set(userRef, {
+                email: user.email || "",
+                role: "user",
+                balance: 0,
+                createdAt: Date.now()
+              });
+            } else {
+              const data = snap.val() || {};
+              if (!data.email && user.email) {
+                await dbMod.update(userRef, { email: user.email });
+              }
+              profile = { role: data.role || "user", balance: Number(data.balance || 0) };
+            }
+
+            isAdmin = profile.role === "admin";
+
+            unsubscribeBalance = dbMod.onValue(
+              dbMod.ref(db, `users/${user.uid}/balance`),
+              (s) => {
+                if (el.balanceText) el.balanceText.textContent = String(Number(s.val() || 0));
+              },
+              (err) => setStatus(`خطأ قراءة الرصيد: ${err.message}`)
+            );
+
+            if (isAdmin) {
+              if (el.adminNavBtn) el.adminNavBtn.style.display = "inline-block";
+              setStatus(`مرحبًا بالأدمن: ${user.email}`);
+              showSection(el.adminSection);
+              syncDepositBox();
+              startAdminListener();
+            } else {
+              if (el.adminNavBtn) el.adminNavBtn.style.display = "none";
+              if (el.adminSection) el.adminSection.style.display = "none";
+              setStatus(`تم الدخول: ${user.email}`);
+              showSection(el.gamesSection);
+              syncDepositBox();
+            }
+          } catch (err) {
+            setStatus(`خطأ أثناء قراءة الملف الشخصي: ${err.message}`);
+          }
+        });
+      } catch (err) {
+        setStatus(`تعذر تهيئة Firebase: ${err.message}`);
+      }
     }
-  });
 
-  function hasPlaceholderConfig() {
-    return (
-      !firebaseConfig.apiKey ||
-      !firebaseConfig.appId ||
-      firebaseConfig.apiKey.includes("PASTE_REAL_") ||
-      firebaseConfig.appId.includes("PASTE_REAL_")
-    );
-  }
+    function renderAdminTransactions(snapshotVal) {
+      if (!el.adminTxList) return;
+      el.adminTxList.innerHTML = "";
+      if (!snapshotVal) {
+        el.adminTxList.innerHTML = '<p class="muted">لا توجد معاملات حالياً.</p>';
+        return;
+      }
 
-  async function initFirebase() {
-    if (hasPlaceholderConfig()) {
-      setStatus("تنبيه: ضع apiKey و appId الحقيقيين في firebaseConfig لتفعيل الدخول والقاعدة.");
-      return;
+      const entries = Object.entries(snapshotVal)
+        .sort((a, b) => (b[1]?.createdAt || 0) - (a[1]?.createdAt || 0));
+
+      entries.forEach(([txId, tx]) => {
+        if (!tx) return;
+        const card = document.createElement("div");
+        card.className = "tx-card";
+        const status = tx.status || "pending";
+
+        card.innerHTML = `
+          <div><strong>النوع:</strong> ${tx.type === "withdraw" ? "سحب" : "إيداع"} | <strong>الحالة:</strong> ${status}</div>
+          <div><strong>المبلغ:</strong> ${Number(tx.amount || 0)}</div>
+          <div><strong>رقم التحويل:</strong> ${tx.phone || PAYMENT_CONFIG.vodafoneCash}</div>
+          <div><strong>المستخدم:</strong> ${tx.email || tx.uid || "-"}</div>
+        `;
+
+        if (status === "pending") {
+          const actions = document.createElement("div");
+          actions.className = "row";
+
+          const approveBtn = document.createElement("button");
+          approveBtn.type = "button";
+          approveBtn.className = "ok";
+          approveBtn.textContent = "قبول";
+          approveBtn.addEventListener("click", () => handleDecision(txId, tx, "approved", approveBtn, rejectBtn));
+
+          const rejectBtn = document.createElement("button");
+          rejectBtn.type = "button";
+          rejectBtn.className = "bad";
+          rejectBtn.textContent = "رفض";
+          rejectBtn.addEventListener("click", () => handleDecision(txId, tx, "rejected", approveBtn, rejectBtn));
+
+          actions.append(approveBtn, rejectBtn);
+          card.appendChild(actions);
+        }
+
+        el.adminTxList.appendChild(card);
+      });
     }
 
-    try {
-      const [appMod, authMod, dbMod] = await Promise.all([
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js")
-      ]);
-
-      const app = appMod.initializeApp(firebaseConfig);
-      const auth = authMod.getAuth(app);
-      const db = dbMod.getDatabase(app);
-
-      fb = { appMod, authMod, dbMod, auth, db };
-      firebaseReady = true;
-
-      authMod.onAuthStateChanged(auth, async (user) => {
-        currentUser = user;
-        cleanupListeners();
-
-        if (!user) {
-          isAdmin = false;
-          if (el.logoutBtn) el.logoutBtn.style.display = "none";
-          if (el.adminNavBtn) el.adminNavBtn.style.display = "none";
-          if (el.adminSection) el.adminSection.style.display = "none";
-          if (el.balanceText) el.balanceText.textContent = "0";
-          showSection(el.gamesSection);
-          syncDepositBox();
-          setStatus("غير مسجل دخول.");
+    async function handleDecision(txId, tx, decision, approveBtn, rejectBtn) {
+      if (!firebaseReady || !fb) return setStatus("Firebase غير جاهز.");
+      approveBtn.disabled = true;
+      rejectBtn.disabled = true;
+      try {
+        const { dbMod, db } = fb;
+        const txSnap = await dbMod.get(dbMod.ref(db, `transactions/${txId}`));
+        const latestTx = txSnap.val() || tx;
+        if (latestTx.status && latestTx.status !== "pending") {
+          setStatus("تمت معالجة هذا الطلب مسبقاً.");
           return;
         }
 
-        if (el.logoutBtn) el.logoutBtn.style.display = "inline-block";
-
-        try {
-          const userRef = dbMod.ref(db, `users/${user.uid}`);
-          const snap = await dbMod.get(userRef);
-          let profile = { role: "user", balance: 0 };
-
-          if (!snap.exists()) {
-            await dbMod.set(userRef, {
-              email: user.email || "",
-              role: "user",
-              balance: 0,
-              createdAt: Date.now()
-            });
-          } else {
-            const data = snap.val() || {};
-            if (!data.email && user.email) {
-              await dbMod.update(userRef, { email: user.email });
+        if (decision === "approved" && latestTx.uid) {
+          const amount = Number(latestTx.amount || 0);
+          const balRef = dbMod.ref(db, `users/${latestTx.uid}/balance`);
+          const txResult = await dbMod.runTransaction(balRef, (current) => {
+            const currentBal = Number(current || 0);
+            if (latestTx.type === "withdraw") {
+              if (currentBal < amount) return;
+              return currentBal - amount;
             }
-            profile = { role: data.role || "user", balance: Number(data.balance || 0) };
+            return currentBal + amount;
+          });
+
+          if (!txResult.committed) {
+            setStatus("تعذر اعتماد السحب: رصيد المستخدم غير كافٍ.");
+            approveBtn.disabled = false;
+            rejectBtn.disabled = false;
+            return;
           }
+        }
 
-          isAdmin = profile.role === "admin";
+        await dbMod.update(dbMod.ref(db, `transactions/${txId}`), {
+          status: decision,
+          reviewedBy: currentUser?.uid || "",
+          reviewedAt: Date.now()
+        });
 
-          unsubscribeBalance = dbMod.onValue(
-            dbMod.ref(db, `users/${user.uid}/balance`),
-            (s) => {
-              if (el.balanceText) el.balanceText.textContent = String(Number(s.val() || 0));
-            },
-            (err) => setStatus(`خطأ قراءة الرصيد: ${err.message}`)
-          );
+        setStatus(`تم ${decision === "approved" ? "قبول" : "رفض"} الطلب.`);
+      } catch (err) {
+        setStatus(`خطأ أثناء تحديث الطلب: ${err.message}`);
+        approveBtn.disabled = false;
+        rejectBtn.disabled = false;
+      }
+    }
 
-          if (isAdmin) {
-            if (el.adminNavBtn) el.adminNavBtn.style.display = "inline-block";
-            setStatus(`مرحبًا بالأدمن: ${user.email}`);
-            showSection(el.adminSection
+    function startAdminListener() {
+      if (!firebaseReady || !fb) return;
+      if (unsubscribeTx) unsubscribeTx();
+      unsubscribeTx = fb.dbMod.onValue(
+        fb.dbMod.ref(fb.db, "transactions"),
+        (snap) => renderAdminTransactions(snap.val()),
+        (err) => setStatus(`خطأ قراءة المعاملات: ${err.message}`)
+      );
+    }
+
+    el.loginBtn?.addEventListener("click", async () => {
+      if (!firebaseReady) return setStatus("Firebase غير جاهز.");
+      const email = el.email?.value?.trim();
+      const password = el.password?.value || "";
+      if (!email || !password) return setStatus("أدخل البريد الإلكتروني وكلمة المرور.");
+      el.loginBtn.disabled = true;
+      try {
+        setStatus("جاري تسجيل الدخول...");
+        await fb.authMod.signInWithEmailAndPassword(fb.auth, email, password);
+      } catch (err) {
+        setStatus(`فشل الدخول: ${err.message}`);
+      } finally {
+        el.loginBtn.disabled = false;
+      }
+    });
+
+    el.signupBtn?.addEventListener("click", async () => {
+      if (!firebaseReady) return setStatus("Firebase غير جاهز.");
+      const email = el.email?.value?.trim();
+      const password = el.password?.value || "";
+      if (!email || password.length < 6) {
+        return setStatus("أدخل بريدًا صحيحًا وكلمة مرور لا تقل عن 6 أحرف.");
+      }
+      el.signupBtn.disabled = true;
+      try {
+        setStatus("جاري إنشاء الحساب...");
+        await fb.authMod.createUserWithEmailAndPassword(fb.auth, email, password);
+      } catch (err) {
+        setStatus(`فشل إنشاء الحساب: ${err.message}`);
+      } finally {
+        el.signupBtn.disabled = false;
+      }
+    });
+
+    el.logoutBtn?.addEventListener("click", async () => {
+      if (!firebaseReady) return;
+      el.logoutBtn.disabled = true;
+      try {
+        await fb.authMod.signOut(fb.auth);
+        setStatus("تم تسجيل الخروج.");
+      } catch (err) {
+        setStatus(`تعذر تسجيل الخروج: ${err.message}`);
+      } finally {
+        el.logoutBtn.disabled = false;
+      }
+    });
+
+    el.quickTapBtn?.addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return setStatus("سجّل دخولك أولاً لجمع العملات.");
+      el.quickTapBtn.disabled = true;
+      try {
+        const balRef = fb.dbMod.ref(fb.db, `users/${currentUser.uid}/balance`);
+        await fb.dbMod.runTransaction(balRef, (current) => Number(current || 0) + 5);
+        setStatus("تمت إضافة 5 عملات.");
+      } catch (err) {
+        setStatus(`تعذر إضافة العملات: ${err.message}`);
+      } finally {
+        el.quickTapBtn.disabled = false;
+      }
+    });
+
+    el.submitTxBtn?.addEventListener("click", async () => {
+      if (!firebaseReady || !currentUser) return setStatus("سجّل دخولك أولاً.");
+      const amount = Number(el.txAmount?.value || 0);
+      const type = el.txType?.value === "withdraw" ? "withdraw" : "deposit";
+      const phone = (el.txSenderPhone?.value || "").trim() || PAYMENT_CONFIG.vodafoneCash;
+      if (!Number.isFinite(amount) || amount <= 0) return setStatus("أدخل مبلغًا صحيحًا.");
+
+      el.submitTxBtn.disabled = true;
+      try {
+        const newTxRef = fb.dbMod.push(fb.dbMod.ref(fb.db, "transactions"));
+        await fb.dbMod.set(newTxRef, {
+          uid: currentUser.uid,
+          email: currentUser.email || "",
+          type,
+          amount,
+          phone,
+          receiverNumber: PAYMENT_CONFIG.vodafoneCash,
+          status: "pending",
+          createdAt: Date.now()
+        });
+
+        if (el.txAmount) el.txAmount.value = "";
+        if (el.txSenderPhone) el.txSenderPhone.value = "";
+        setStatus(`تم إرسال طلب ${type === "withdraw" ? "السحب" : "الإيداع"} إلى ${PAYMENT_CONFIG.vodafoneCash}.`);
+      } catch (err) {
+        setStatus(`تعذر إرسال الطلب: ${err.message}`);
+      } finally {
+        el.submitTxBtn.disabled = false;
+      }
+    });
+
+    initFirebase();
+  </script>
+</body>
+</html>
