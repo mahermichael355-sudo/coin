@@ -5,119 +5,171 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coin World | العب واجمع</title>
   <style>
-    :root{--bg:#090b16;--panel:#121629;--panel2:#191f3a;--txt:#eef2ff;--muted:#9aa5c4;--acc:#4f7cff;--ok:#18b67a;--warn:#f59e0b;--bad:#ef4444}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#1a2347,var(--bg) 60%);color:var(--txt);min-height:100vh}
-    .wrap{max-width:1120px;margin:auto;padding:20px}
-    .top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--panel);padding:14px 18px;border-radius:16px;border:1px solid #263059}
-    .brand{font-weight:800;font-size:20px}
-    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-    button,input,select{border-radius:10px;border:1px solid #2c3868;padding:10px 12px;font:inherit}
-    input,select{background:var(--panel2);color:var(--txt);min-width:160px}
-    button{background:var(--acc);color:#fff;font-weight:700;cursor:pointer;border:none}
-    button.sec{background:var(--panel2);border:1px solid #2c3868}
-    button.ok{background:var(--ok)}
-    button.bad{background:var(--bad)}
-    .tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
-    .tab.active{background:var(--acc)}
-    .card{background:var(--panel);border:1px solid #263059;border-radius:16px;padding:18px;margin-bottom:16px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-    .box{background:var(--panel2);padding:14px;border-radius:12px;border:1px solid #293463}
-    .muted{color:var(--muted);font-size:14px}
-    .msg{background:#18274d;border:1px solid #3c65d6;padding:12px 14px;border-radius:12px;margin-bottom:14px;display:none}
-    .tx{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border-radius:12px;background:var(--panel2);margin-top:10px}
-    .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
-    .pending{background:#4a3510;color:#fbbf24}
-    .approved{background:#0f3d2e;color:#34d399}
-    .rejected{background:#45161d;color:#f87171}
-    .hidden{display:none}
+    :root {
+      --bg: #090b16;
+      --panel: #121629;
+      --border: #273055;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --acc: #3b82f6;
+      --acc-hover: #2563eb;
+      --ok: #16a34a;
+      --bad: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .col {
+      display: grid;
+      gap: 10px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    .muted { color: var(--muted); font-size: 14px; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    input, select {
+      background: #0b0f1d;
+      color: var(--text);
+      flex: 1 1 200px;
+    }
+    button {
+      background: var(--acc);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--acc-hover); }
+    button.sec { background: #1e293b; }
+    button.ok { background: var(--ok); }
+    button.bad { background: var(--bad); }
+    .tx-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #0d1222;
+      display: grid;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #1e293b;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header class="top">
-      <div class="brand">🪙 Coin World</div>
-      <div class="row" id="authBar">
-        <input id="emailInput" type="email" placeholder="البريد الإلكتروني">
-        <input id="passInput" type="password" placeholder="كلمة المرور">
+    <!-- تسجيل الدخول -->
+    <section class="card col" id="authBox">
+      <div class="row" style="justify-content: space-between;">
+        <h1>Coin World</h1>
+        <span class="badge">فودافون كاش: 01062708100</span>
+      </div>
+      <div class="row">
+        <input id="emailInput" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+        <input id="passwordInput" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+      </div>
+      <div class="row">
         <button id="loginBtn" type="button">دخول</button>
         <button id="signupBtn" type="button" class="sec">حساب جديد</button>
+        <button id="logoutBtn" type="button" class="sec" style="display:none;">خروج</button>
       </div>
-      <div class="row hidden" id="userBar">
-        <span id="userLabel" class="muted"></span>
-        <strong>الرصيد: <span id="balanceVal">0</span> عملة</strong>
-        <button id="logoutBtn" type="button" class="sec">خروج</button>
+      <p id="statusText" class="muted">جاهز لتسجيل الدخول.</p>
+    </section>
+
+    <!-- شريط التنقل والرصيد -->
+    <section class="card row" style="justify-content: space-between;">
+      <div class="row">
+        <button id="gamesBtn" type="button">الألعاب</button>
+        <button id="walletBtn" type="button" class="sec">المحفظة (إيداع/سحب)</button>
+        <button id="adminNavBtn" type="button" class="sec" style="display:none;">لوحة الإدارة</button>
       </div>
-    </header>
+      <div>الرصيد: <strong id="balanceText">0</strong> عملة</div>
+    </section>
 
-    <div id="msgBox" class="msg"></div>
-
-    <nav class="tabs">
-      <button class="tab active" data-tab="gamesTab" type="button">الألعاب</button>
-      <button class="tab" data-tab="walletTab" type="button">المحفظة (إيداع/سحب)</button>
-      <button class="tab hidden" id="adminTabBtn" data-tab="adminTab" type="button">لوحة الأدمن</button>
-    </nav>
-
-    <section id="gamesTab" class="card">
+    <!-- قسم الألعاب -->
+    <section class="card col" id="gamesSection">
       <h2>العب واجمع العملات</h2>
-      <div class="grid">
-        <div class="box">
-          <h3>⚡ نقرة سريعة</h3>
-          <p class="muted">اكسب +5 عملات في حسابك مباشرة.</p>
-          <button type="button" onclick="rewardCoins(5, 'نقرة سريعة')">العب الآن</button>
-        </div>
-        <div class="box">
-          <h3>🎯 تحدي الحظ</h3>
-          <p class="muted">اكسب +15 عملة عند إتمام الجولة.</p>
-          <button type="button" onclick="rewardCoins(15, 'تحدي الحظ')">ابدأ التحدي</button>
+      <div class="card col" style="background:#0d1222;">
+        <h3>نقرة سريعة</h3>
+        <p class="muted">اكسب +5 عملات في حسابك مباشرة.</p>
+        <div class="row">
+          <button id="quickTapBtn" type="button">العب الآن</button>
         </div>
       </div>
     </section>
 
-    <section id="walletTab" class="card hidden">
-      <h2>إيداع وسحب (فودافون كاش / إنستاباي)</h2>
-      <p class="muted">
-        رقم فودافون كاش: <strong id="vfNumber">01062708100</strong> |
-        إنستاباي: <strong id="instaHandle">غير مفعّل حالياً</strong>
-      </p>
-      <div class="grid">
-        <div class="box">
-          <h3>طلب إيداع</h3>
-          <input id="depAmount" type="number" min="10" placeholder="المبلغ">
-          <input id="depRef" type="text" placeholder="رقم العملية أو المرسل">
-          <button id="depBtn" type="button" class="ok">إرسال طلب إيداع</button>
-        </div>
-        <div class="box">
-          <h3>طلب سحب</h3>
-          <input id="wdAmount" type="number" min="10" placeholder="المبلغ">
-          <select id="wdMethod">
-            <option value="Vodafone Cash">Vodafone Cash</option>
-            <option value="InstaPay">InstaPay</option>
-          </select>
-          <input id="wdAccount" type="text" placeholder="رقم المحفظة أو حساب إنستاباي">
-          <button id="wdBtn" type="button">إرسال طلب سحب</button>
-        </div>
+    <!-- قسم المحفظة -->
+    <section class="card col" id="walletSection" style="display:none;">
+      <h2>المحفظة (إيداع / سحب)</h2>
+      <p class="muted">التحويل يتم على رقم فودافون كاش: <strong>01062708100</strong> (InstaPay: غير مفعّل حالياً).</p>
+      <div class="row">
+        <select id="txType">
+          <option value="deposit">إيداع</option>
+          <option value="withdraw">سحب</option>
+        </select>
+        <input id="txAmount" type="number" min="1" placeholder="المبلغ">
+        <input id="txSenderPhone" type="tel" placeholder="رقم المحول منه (اختياري)">
+        <button id="submitTxBtn" type="button">إرسال الطلب</button>
       </div>
-      <h3 style="margin-top:20px">سجل طلباتي</h3>
-      <div id="myTxList"></div>
     </section>
 
-    <section id="adminTab" class="card hidden">
+    <!-- لوحة تحكم الأدمن -->
+    <section class="card col" id="adminSection" style="display:none;">
       <h2>لوحة تحكم الإدارة</h2>
-      <div id="adminTxList"></div>
+      <div id="adminTxList" class="col"></div>
     </section>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, signOut
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, addDoc,
-      collection, query, where, onSnapshot, increment, serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      getDatabase,
+      ref,
+      get,
+      set,
+      update,
+      push,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const PAYMENT_CONFIG = {
       vodafoneCash: "01062708100",
@@ -125,18 +177,272 @@
     };
 
     const firebaseConfig = {
-      apiKey: "AIzaSyBwvygW1QuEz743xi1D_PBPUX1ZQVJBkxE",
+      apiKey: "AIzaSyBwvygW1QuEz743xi1D_PBPUX1ZQVJI",
       authDomain: "coinx-app-54965.firebaseapp.com",
+      databaseURL: "https://coinx-app-54965-default-rtdb.firebaseio.com",
       projectId: "coinx-app-54965",
       storageBucket: "coinx-app-54965.firebasestorage.app",
       messagingSenderId: "278250825659",
-      appId: "1:278250825659:web:98cabecf7c93e4c462069e",
+      appId: "1:278250825659:web:98cabecf7c93e4c46",
       measurementId: "G-XS7P4VKZ4M"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    const db = getDatabase(app);
 
-    document.getElementById("vfNumber").textContent = PAYMENT_CONFIG.vodafoneCash;
-    document.getElementById("instaHandle").textContent = PAYMENT_CONFIG.
+    const el = {
+      email: document.getElementById("emailInput"),
+      password: document.getElementById("passwordInput"),
+      loginBtn: document.getElementById("loginBtn"),
+      signupBtn: document.getElementById("signupBtn"),
+      logoutBtn: document.getElementById("logoutBtn"),
+      gamesBtn: document.getElementById("gamesBtn"),
+      walletBtn: document.getElementById("walletBtn"),
+      adminNavBtn: document.getElementById("adminNavBtn"),
+      quickTapBtn: document.getElementById("quickTapBtn"),
+      balanceText: document.getElementById("balanceText"),
+      statusText: document.getElementById("statusText"),
+      gamesSection: document.getElementById("gamesSection"),
+      walletSection: document.getElementById("walletSection"),
+      adminSection: document.getElementById("adminSection"),
+      adminTxList: document.getElementById("adminTxList"),
+      txType: document.getElementById("txType"),
+      txAmount: document.getElementById("txAmount"),
+      txSenderPhone: document.getElementById("txSenderPhone"),
+      submitTxBtn: document.getElementById("submitTxBtn")
+    };
+
+    let currentUser = null;
+    let isAdmin = false;
+    let unsubscribeTx = null;
+
+    function setStatus(msg) {
+      el.statusText.textContent = msg;
+    }
+
+    function showSection(target) {
+      [el.gamesSection, el.walletSection, el.adminSection].forEach((sec) => {
+        sec.style.display = sec === target ? "grid" : "none";
+      });
+    }
+
+    async function ensureUserProfile(user) {
+      const userRef = ref(db, `users/${user.uid}`);
+      const snap = await get(userRef);
+
+      if (!snap.exists()) {
+        await set(userRef, {
+          email: user.email || "",
+          role: "user",
+          balance: 0,
+          createdAt: Date.now()
+        });
+        return { role: "user", balance: 0 };
+      }
+
+      const data = snap.val() || {};
+      if (!data.email && user.email) {
+        await update(userRef, { email: user.email });
+      }
+      return {
+        role: data.role || "user",
+        balance: Number(data.balance || 0)
+      };
+    }
+
+    function renderAdminTransactions(snapshotVal) {
+      el.adminTxList.innerHTML = "";
+      if (!snapshotVal) {
+        el.adminTxList.innerHTML = '<p class="muted">لا توجد معاملات حالياً.</p>';
+        return;
+      }
+
+      const entries = Object.entries(snapshotVal)
+        .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+      entries.forEach(([txId, tx]) => {
+        const card = document.createElement("div");
+        card.className = "tx-card";
+        const status = tx.status || "pending";
+
+        card.innerHTML = `
+          <div><strong>النوع:</strong> ${tx.type === "withdraw" ? "سحب" : "إيداع"} | <strong>الحالة:</strong> ${status}</div>
+          <div><strong>المبلغ:</strong> ${Number(tx.amount || 0)}</div>
+          <div><strong>رقم التحويل:</strong> ${tx.phone || PAYMENT_CONFIG.vodafoneCash}</div>
+          <div><strong>المستخدم:</strong> ${tx.email || tx.uid || "-"}</div>
+        `;
+
+        if (status === "pending") {
+          const actions = document.createElement("div");
+          actions.className = "row";
+
+          const approveBtn = document.createElement("button");
+          approveBtn.type = "button";
+          approveBtn.className = "ok";
+          approveBtn.textContent = "قبول";
+          approveBtn.addEventListener("click", () => handleDecision(txId, tx, "approved"));
+
+          const rejectBtn = document.createElement("button");
+          rejectBtn.type = "button";
+          rejectBtn.className = "bad";
+          rejectBtn.textContent = "رفض";
+          rejectBtn.addEventListener("click", () => handleDecision(txId, tx, "rejected"));
+
+          actions.append(approveBtn, rejectBtn);
+          card.appendChild(actions);
+        }
+
+        el.adminTxList.appendChild(card);
+      });
+    }
+
+    async function handleDecision(txId, tx, decision) {
+      try {
+        await update(ref(db, `transactions/${txId}`), {
+          status: decision,
+          reviewedBy: currentUser?.uid || "",
+          reviewedAt: Date.now()
+        });
+
+        if (decision === "approved" && tx.uid) {
+          const balRef = ref(db, `users/${tx.uid}/balance`);
+          const balSnap = await get(balRef);
+          const currentBal = Number(balSnap.val() || 0);
+          const amount = Number(tx.amount || 0);
+          const nextBal = tx.type === "withdraw"
+            ? Math.max(0, currentBal - amount)
+            : currentBal + amount;
+          await set(balRef, nextBal);
+          if (tx.uid === currentUser?.uid) {
+            el.balanceText.textContent = String(nextBal);
+          }
+        }
+
+        setStatus(`تم ${decision === "approved" ? "قبول" : "رفض"} الطلب.`);
+      } catch (err) {
+        setStatus(`خطأ أثناء تحديث الطلب: ${err.message}`);
+      }
+    }
+
+    function startAdminListener() {
+      if (unsubscribeTx) unsubscribeTx();
+      unsubscribeTx = onValue(
+        ref(db, "transactions"),
+        (snap) => renderAdminTransactions(snap.val()),
+        (err) => setStatus(`خطأ قراءة المعاملات: ${err.message}`)
+      );
+    }
+
+    el.loginBtn.addEventListener("click", async () => {
+      const email = el.email.value.trim();
+      const password = el.password.value;
+      if (!email || !password) return setStatus("أدخل البريد الإلكتروني وكلمة المرور.");
+      try {
+        setStatus("جاري تسجيل الدخول...");
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        setStatus(`فشل الدخول: ${err.message}`);
+      }
+    });
+
+    el.signupBtn.addEventListener("click", async () => {
+      const email = el.email.value.trim();
+      const password = el.password.value;
+      if (!email || password.length < 6) {
+        return setStatus("أدخل بريدًا صحيحًا وكلمة مرور لا تقل عن 6 أحرف.");
+      }
+      try {
+        setStatus("جاري إنشاء الحساب...");
+        await createUserWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        setStatus(`فشل إنشاء الحساب: ${err.message}`);
+      }
+    });
+
+    el.logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      setStatus("تم تسجيل الخروج.");
+    });
+
+    el.gamesBtn.addEventListener("click", () => showSection(el.gamesSection));
+    el.walletBtn.addEventListener("click", () => showSection(el.walletSection));
+    el.adminNavBtn.addEventListener("click", () => {
+      if (isAdmin) showSection(el.adminSection);
+    });
+
+    el.quickTapBtn.addEventListener("click", async () => {
+      if (!currentUser) return setStatus("سجّل دخولك أولاً لجمع العملات.");
+      const balRef = ref(db, `users/${currentUser.uid}/balance`);
+      const snap = await get(balRef);
+      const nextBal = Number(snap.val() || 0) + 5;
+      await set(balRef, nextBal);
+      el.balanceText.textContent = String(nextBal);
+      setStatus("تمت إضافة 5 عملات.");
+    });
+
+    el.submitTxBtn.addEventListener("click", async () => {
+      if (!currentUser) return setStatus("سجّل دخولك أولاً.");
+      const amount = Number(el.txAmount.value || 0);
+      const type = el.txType.value === "withdraw" ? "withdraw" : "deposit";
+      const phone = el.txSenderPhone.value.trim() || PAYMENT_CONFIG.vodafoneCash;
+      if (amount <= 0) return setStatus("أدخل مبلغًا صحيحًا.");
+
+      const newTxRef = push(ref(db, "transactions"));
+      await set(newTxRef, {
+        uid: currentUser.uid,
+        email: currentUser.email || "",
+        type,
+        amount,
+        phone,
+        receiverNumber: PAYMENT_CONFIG.vodafoneCash,
+        status: "pending",
+        createdAt: Date.now()
+      });
+
+      el.txAmount.value = "";
+      setStatus(`تم إرسال طلب ${type === "withdraw" ? "السحب" : "الإيداع"} إلى ${PAYMENT_CONFIG.vodafoneCash}.`);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (unsubscribeTx) {
+        unsubscribeTx();
+        unsubscribeTx = null;
+      }
+
+      if (!user) {
+        isAdmin = false;
+        el.logoutBtn.style.display = "none";
+        el.adminNavBtn.style.display = "none";
+        el.adminSection.style.display = "none";
+        el.balanceText.textContent = "0";
+        setStatus("غير مسجل دخول.");
+        return;
+      }
+
+      el.logoutBtn.style.display = "inline-block";
+
+      try {
+        const profile = await ensureUserProfile(user);
+        isAdmin = profile.role === "admin";
+        el.balanceText.textContent = String(profile.balance);
+
+        if (isAdmin) {
+          el.adminNavBtn.style.display = "inline-block";
+          setStatus(`مرحبًا بالأدمن: ${user.email}`);
+          showSection(el.adminSection);
+          startAdminListener();
+        } else {
+          el.adminNavBtn.style.display = "none";
+          el.adminSection.style.display = "none";
+          setStatus(`تم الدخول: ${user.email}`);
+          showSection(el.gamesSection);
+        }
+      } catch (err) {
+        setStatus(`خطأ أثناء قراءة الملف الشخصي: ${err.message}`);
+      }
+    });
+  </script>
+</body>
+</html>
